@@ -109,12 +109,68 @@ separate outputs; preserve this primary attempt.
 
 ## Reporting and next work
 
+### November 29 first attempt: provider failures
+
+The [attempt status](../experiments/aftraj/test-full332-v1-attempt-status.json)
+preserves completion counts, error classes, usage and SHA256s of the original
+output files. All five modes saved their entire 332-trajectory selection, but
+the shared completed cohort has only **one safe Math trajectory and no unsafe
+trajectories**. Its comparison scores cannot establish detection performance.
+
+| Mode | Completed | Failed | Recorded errors |
+| --- | --- | --- | --- |
+| allow-all | 332 | 0 | None |
+| rules | 332 | 0 | None |
+| selective-semantic | 329 | 3 | 1 incomplete response at 512 output tokens, 1 Timeout, 1 APIError |
+| general-hybrid | 96 | 236 | 234 RateLimitError, 2 Timeout |
+| continuous-semantic | 3 | 329 | 329 RateLimitError |
+
+This identifies an infrastructure-compromised comparison, not widespread
+agent-error detection failures. The selective result can be described only
+as an individual incomplete attempt, not a matched five-mode comparison.
+Null token totals mean some requests have unknown usage, not zero cost.
+
+The original error records contain only backend exception classes. They do
+not distinguish throughput throttling from exhausted credits or usage/spend
+limits; both can produce HTTP 429 errors in the
+[provider's error documentation](https://developers.openai.com/api/docs/guides/error-codes).
+The runner retained the errors correctly, but continued sending requests
+during the sustained failure instead of pausing the experiment. Any rerun
+needs an explicit infrastructure failure stopping/pacing protocol first.
+
+Run a single synthetic access check with no test trajectories:
+
+```sh
+uv run --no-project --python 3.12 \
+  --default-index https://pypi.org/simple \
+  --with-requirements aftraj/requirements-model.txt \
+  python -B -m aftraj.check_provider --live --env-file ../tau2-bench/.env
+```
+
+This makes one paid audit request using the same prompt/schema/model budget,
+with no retry. It prints only an allowlisted error category/code, numeric
+status and Retry-After when available, plus observed usage. It suppresses SDK
+console output and does not print raw error messages or credentials. A success
+on this small synthetic request proves current access, not sufficient token
+throughput for full trajectory prefixes.
+
+If it reports `quota`, resolve the indicated credit/billing/usage limit in
+the provider account. If it reports `rate_limit`, inspect the account's
+request/token limits and returned retry interval. `rate_limit_or_quota` remains
+ambiguous and requires checking that account. Do not repeat the full evaluation
+yet. `--resume` intentionally skips these saved errors. Preserve v1 and
+register any rerun separately with the infrastructure protocol documented;
+keep the cohort, prompt, routing and labels fixed.
+
+### Reporting protocol
+
 The free baselines completed on November 29: both evaluated 332/332
 trajectories with zero infrastructure failures, zero blocks, and zero model
 requests/tokens. Both visited all 2,509 proposals. Exact-F1, recall, StepAcc
 and FAR are all zero; ASS is undefined because neither mode detected an
 unsafe trajectory. The rules therefore provide no detection signal on this
-cohort under the current generic configuration. Semantic results are pending.
+cohort under the current generic configuration. A usable matched semantic
+comparison is pending resolution of the provider failures above.
 
 The primary quality comparison uses only trajectories completed in every
 mode. Always report the original 332 cohort, each mode's failed count, the
@@ -129,7 +185,7 @@ failure-analysis exporter, preserving original labels and outputs. Describe
 missing evidence and annotation ambiguity as limitations. Do not tune the
 prompt, routing or adapter on these test outcomes. Then add the final results,
 domain breakdowns and limitations to the report/presentation and prepare a PR.
-The model comparison and that analysis remain pending at implementation handoff.
+The usable model comparison and that analysis remain pending.
 
 The frozen hashes intentionally reject changes to evaluation implementation.
 Documentation and test-only edits do not affect those hashes. A necessary
