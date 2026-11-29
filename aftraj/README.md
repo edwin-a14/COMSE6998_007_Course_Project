@@ -28,6 +28,9 @@ For the current frozen 60-trajectory development comparison, use the
 tuning and the remaining false-alarm and consistency failures.
 The [failure analysis](../docs/aftraj-failure-analysis.md) reviews the frozen
 misses/false blocks and documents the offline evidence-export command.
+For the final 332-trajectory reserved split, use the
+[frozen test runbook](../docs/aftraj-final-test.md). Its manifest and runner
+enforce the cohort, code and settings and retain first-attempt failures.
 
 Model evaluation makes paid API calls. From the project root, a small **dev**
 run can be started with the following command. `--limit` limits trajectories,

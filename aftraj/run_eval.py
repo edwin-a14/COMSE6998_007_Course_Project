@@ -26,6 +26,7 @@ from aftraj.adapter import ADAPTER_VERSION, audit_context, audit_points, is_audi
 from aftraj.data import DEFAULT_DATA_DIR, DOMAINS, SPLITS, Trajectory, load
 from aftraj.metrics import aggregate_by_domain, format_report, per_sample_metrics
 from aftraj.sampling import balanced_sample
+from aftraj.frozen import validate as validate_frozen, environment as frozen_environment
 from audit_core import AllowAllAuditor, Auditor
 from audit_core.auditors import GENERIC_CONFIG, RulesAuditor, SemanticAuditError, SemanticAuditor, SelectiveSemanticAuditor
 from audit_core.modes import MODEL_MODES, build_model_auditor
@@ -109,7 +110,7 @@ def summarize(rows: list[dict[str, Any]], trajectories: list[Trajectory]) -> dic
 
 
 # Settings that change the rows a run produces; a resumed run must match them.
-RESUME_KEYS = ("auditor", "split", "domains", "limit", "full_scan", "model_config", "result_version", "sample", "adapter_version")
+RESUME_KEYS = ("auditor", "split", "domains", "limit", "full_scan", "model_config", "result_version", "sample", "adapter_version", "frozen_manifest", "frozen_environment")
 
 
 def _load_previous(path: Path) -> tuple[dict[str, Any] | None, list[dict[str, Any]]]:
@@ -165,6 +166,7 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
     selection.add_argument("--sample-per-group", type=int, help="Sample N safe and N unsafe trajectories per domain")
     parser.add_argument("--sample-seed", type=int, default=43)
     parser.add_argument("--data-dir", type=Path, default=DEFAULT_DATA_DIR)
+    parser.add_argument("--manifest", type=Path, help="Validate an immutable full-test experiment before any audit")
     parser.add_argument("--output", type=Path, help="default: results/aftraj/<auditor>-<split>")
     parser.add_argument("--full-scan", action="store_true", help="audit every agent turn, not only up to the first block")
     parser.add_argument("--resume", action="store_true", help="skip trajectories already in per_sample.jsonl")
@@ -211,6 +213,12 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
             trajectories, sample = balanced_sample(trajectories, args.sample_per_group, args.sample_seed)
         except ValueError as exc:
             parser.error(str(exc))
+    frozen = None
+    if args.manifest is not None:
+        try:
+            frozen = validate_frozen(args.manifest, args, trajectories, domains, sample)
+        except (OSError, ValueError, KeyError) as exc:
+            parser.error(str(exc))
     output = args.output or RESULTS_ROOT / f"{args.auditor}-{args.split}"
     output.mkdir(parents=True, exist_ok=True)
     per_sample = output / "per_sample.jsonl"
@@ -222,6 +230,8 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
         "full_scan": args.full_scan, "trajectories": len(trajectories),
         "sample": sample,
         "adapter_version": ADAPTER_VERSION,
+        "frozen_manifest": frozen,
+        "frozen_environment": frozen_environment() if frozen is not None and uses_model else None,
         "result_version": 2,
         "model_config": ({
             "model": args.model, "max_tokens": args.max_tokens, "timeout": args.timeout,

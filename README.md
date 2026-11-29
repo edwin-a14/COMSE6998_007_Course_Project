@@ -32,6 +32,8 @@ checks passed; this is not a benchmark-wide quality result. For model evaluation
 commands and cost/error reporting, see [the AFTraj guide](aftraj/README.md).
 The current [60-trajectory development runbook](docs/aftraj-balanced60.md)
 freezes the sample, model settings and versioned prompt/routing/context.
+The [final AFTraj test runbook](docs/aftraj-final-test.md) registers all 332
+reserved trajectories and provides the guarded five-mode evaluation command.
 Known semantic failures are recorded in the
 [development log](docs/aftraj-development-pilot.md).
 Run the component's fake-backend tests without API calls:

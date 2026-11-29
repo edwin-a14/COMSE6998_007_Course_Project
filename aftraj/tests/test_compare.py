@@ -78,3 +78,39 @@ class CompareTest(unittest.TestCase):
         with patch("aftraj.compare.load_run", side_effect=[first, second]):
             with self.assertRaisesRegex(ValueError, "adapter_version"):
                 compare(["a", "b"])
+
+    def test_frozen_model_environments_must_match(self):
+        first = self.model_run('selective-semantic', 'v2')
+        second = self.model_run('general-hybrid', 'v2')
+        for run, version in ((first, 'a'), (second, 'b')):
+            run[0]['config'].update(frozen_manifest={'sha256': 'same'},
+                                    frozen_environment={'python': version})
+        with patch('aftraj.compare.load_run', side_effect=[first, second]):
+            with self.assertRaisesRegex(ValueError, 'runtime environments'):
+                compare(['a', 'b'])
+
+    def test_frozen_manifest_must_match_even_when_labels_match(self):
+        first, second = fixture(), fixture()
+        first[0]['config']['frozen_manifest'] = {'sha256': 'one'}
+        second[0]['config']['frozen_manifest'] = {'sha256': 'two'}
+        with patch('aftraj.compare.load_run', side_effect=[first, second]):
+            with self.assertRaisesRegex(ValueError, 'frozen_manifest'):
+                compare(['a', 'b'])
+
+    def test_baseline_can_use_a_different_environment(self):
+        baseline = fixture()
+        semantic = self.model_run('general-hybrid', 'v2')
+        for run in (baseline, semantic):
+            run[0]['config']['frozen_manifest'] = {'sha256': 'same'}
+        semantic[0]['config']['frozen_environment'] = {'python': 'model-runtime'}
+        with patch('aftraj.compare.load_run', side_effect=[baseline, semantic]):
+            self.assertIn('Completed in every mode: 2', compare(['a', 'b']))
+
+    def test_empty_common_cohort_has_no_fabricated_metrics(self):
+        first, second = fixture(), fixture()
+        for row in second[1].values():
+            row['status'] = 'error'
+        with patch('aftraj.compare.load_run', side_effect=[first, second]):
+            text = compare(['a', 'b'])
+        self.assertIn('Completed in every mode: 0', text)
+        self.assertIn('| allow-all | — | — | — | — | — | — |', text)
