@@ -164,6 +164,11 @@ keep the cohort, prompt, routing and labels fixed.
 
 ### Reporting protocol
 
+Following a successful small provider check, a separately registered
+[bounded infrastructure recovery](aftraj-test-recovery.md) can reuse completed
+rows and give backend-failed trajectories one additional attempt. The original
+attempt and this recovery must be reported separately; model settings stay fixed.
+
 The free baselines completed on November 29: both evaluated 332/332
 trajectories with zero infrastructure failures, zero blocks, and zero model
 requests/tokens. Both visited all 2,509 proposals. Exact-F1, recall, StepAcc
