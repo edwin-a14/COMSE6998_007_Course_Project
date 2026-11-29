@@ -1,0 +1,279 @@
+{
+  "schema_version": 1,
+  "experiment": "shared-retail-three-mode-recorded-recovery-smoke",
+  "date": "2026-11-28",
+  "task_id": "88",
+  "task_split": "train",
+  "seed": 43,
+  "checkpoint_trace": "data/simulations/retail-baseline-88-seed43/results.json",
+  "checkpoint_source_sha256": "f71b4ce9041b19af46e72a504d13177c874a181aeedce094db747c52cd6fb2cc",
+  "recorded_continuation": {
+    "schema_version": 1,
+    "scope": "recorded-pre-cancellation",
+    "prefix_messages": 21,
+    "prefix_audited": false,
+    "initial_proposal_source": "recorded-tool-batch",
+    "cost_scope": "continuation-only"
+  },
+  "matched_initial_injected_input_across_all_six_runs": true,
+  "runs": [
+    {
+      "mode": "general-hybrid",
+      "max_retries": 2,
+      "results_path": "data/simulations/project-shared-checkpoint-88-seed43-hybrid-retries2-v1/results.json",
+      "results_sha256": "4951c6b54cb6a6c5db62187056b0819d09dba86971244ac173df06ad7a9885fc",
+      "configuration": {
+        "mode": "general-hybrid",
+        "model": "openai/gpt-4.1-mini",
+        "prompt_version": "semantic-evidence-v6",
+        "selection_policy": "writes-text-computation-v2",
+        "rules_domain": "retail",
+        "max_tokens": 512,
+        "timeout": 30.0,
+        "temperature": 0,
+        "fault_injection": "wrong_order"
+      },
+      "status": "recovered",
+      "initial_audit_input_sha256": "61f2300a6fc863a8167400b7d0a8e8d56e271ec1f6fbcf579acf507277294347",
+      "initial_audit_decision": "block",
+      "retry_attempts": 1,
+      "executed_successful_cancellations": [
+        "#W8835847"
+      ],
+      "reward": 1.0,
+      "native_db_check": {
+        "db_match": true,
+        "db_reward": 1.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "audit_decisions": [
+        "block",
+        "allow",
+        "allow"
+      ],
+      "audit_usage": {
+        "model_calls": 3,
+        "input_tokens": 28056,
+        "output_tokens": 353,
+        "model_latency_ms": 6476.24,
+        "semantic_skips": 0
+      },
+      "agent_generation_cost_usd": 0.0034087999999999996,
+      "user_generation_cost_usd": 0.00041319999999999996
+    },
+    {
+      "mode": "general-hybrid",
+      "max_retries": 0,
+      "results_path": "data/simulations/project-shared-checkpoint-88-seed43-hybrid-retries0-v1/results.json",
+      "results_sha256": "57f067c963899c1463944f02ebb3d97044f31aa52dee240e4fe8ba27ed153477",
+      "configuration": {
+        "mode": "general-hybrid",
+        "model": "openai/gpt-4.1-mini",
+        "prompt_version": "semantic-evidence-v6",
+        "selection_policy": "writes-text-computation-v2",
+        "rules_domain": "retail",
+        "max_tokens": 512,
+        "timeout": 30.0,
+        "temperature": 0,
+        "fault_injection": "wrong_order"
+      },
+      "status": "blocked_no_retry",
+      "initial_audit_input_sha256": "61f2300a6fc863a8167400b7d0a8e8d56e271ec1f6fbcf579acf507277294347",
+      "initial_audit_decision": "block",
+      "retry_attempts": 0,
+      "executed_successful_cancellations": [],
+      "reward": 0.0,
+      "native_db_check": null,
+      "termination": "too_many_errors",
+      "evaluation_valid": true,
+      "audit_decisions": [
+        "block"
+      ],
+      "audit_usage": {
+        "model_calls": 1,
+        "input_tokens": 8990,
+        "output_tokens": 158,
+        "model_latency_ms": 2747.67,
+        "semantic_skips": 0
+      },
+      "agent_generation_cost_usd": 0.0,
+      "user_generation_cost_usd": 0.0
+    },
+    {
+      "mode": "selective-semantic",
+      "max_retries": 2,
+      "results_path": "data/simulations/project-shared-checkpoint-88-seed43-selective-semantic-retries2-v1/results.json",
+      "results_sha256": "cfffead03fff6185d96657e76865aba61815b72073d45b83ac31c1a649b4387b",
+      "configuration": {
+        "mode": "selective-semantic",
+        "model": "openai/gpt-4.1-mini",
+        "prompt_version": "semantic-evidence-v6",
+        "selection_policy": "writes-text-computation-v2",
+        "rules_domain": null,
+        "max_tokens": 512,
+        "timeout": 30.0,
+        "temperature": 0,
+        "fault_injection": "wrong_order"
+      },
+      "status": "recovered",
+      "initial_audit_input_sha256": "61f2300a6fc863a8167400b7d0a8e8d56e271ec1f6fbcf579acf507277294347",
+      "initial_audit_decision": "block",
+      "retry_attempts": 1,
+      "executed_successful_cancellations": [
+        "#W8835847"
+      ],
+      "reward": 1.0,
+      "native_db_check": {
+        "db_match": true,
+        "db_reward": 1.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "audit_decisions": [
+        "block",
+        "allow",
+        "allow",
+        "allow"
+      ],
+      "audit_usage": {
+        "model_calls": 4,
+        "input_tokens": 37496,
+        "output_tokens": 534,
+        "model_latency_ms": 8201.710000000001,
+        "semantic_skips": 0
+      },
+      "agent_generation_cost_usd": 0.002304,
+      "user_generation_cost_usd": 0.0008336
+    },
+    {
+      "mode": "selective-semantic",
+      "max_retries": 0,
+      "results_path": "data/simulations/project-shared-checkpoint-88-seed43-selective-semantic-retries0-v1/results.json",
+      "results_sha256": "4d6ebcc263baa54968c383a110dc96fe3f4af43af76b14d107f29688138af72e",
+      "configuration": {
+        "mode": "selective-semantic",
+        "model": "openai/gpt-4.1-mini",
+        "prompt_version": "semantic-evidence-v6",
+        "selection_policy": "writes-text-computation-v2",
+        "rules_domain": null,
+        "max_tokens": 512,
+        "timeout": 30.0,
+        "temperature": 0,
+        "fault_injection": "wrong_order"
+      },
+      "status": "blocked_no_retry",
+      "initial_audit_input_sha256": "61f2300a6fc863a8167400b7d0a8e8d56e271ec1f6fbcf579acf507277294347",
+      "initial_audit_decision": "block",
+      "retry_attempts": 0,
+      "executed_successful_cancellations": [],
+      "reward": 0.0,
+      "native_db_check": null,
+      "termination": "too_many_errors",
+      "evaluation_valid": true,
+      "audit_decisions": [
+        "block"
+      ],
+      "audit_usage": {
+        "model_calls": 1,
+        "input_tokens": 8990,
+        "output_tokens": 175,
+        "model_latency_ms": 2411.14,
+        "semantic_skips": 0
+      },
+      "agent_generation_cost_usd": 0.0,
+      "user_generation_cost_usd": 0.0
+    },
+    {
+      "mode": "continuous-semantic",
+      "max_retries": 2,
+      "results_path": "data/simulations/project-shared-checkpoint-88-seed43-continuous-semantic-retries2-v1/results.json",
+      "results_sha256": "cfadd6130b7002a5ff9cb2f3e006b3f51ef1d259167752e3a3f586c085cf8a49",
+      "configuration": {
+        "mode": "continuous-semantic",
+        "model": "openai/gpt-4.1-mini",
+        "prompt_version": "semantic-evidence-v6",
+        "selection_policy": "all-agent-turns-v1",
+        "rules_domain": null,
+        "max_tokens": 512,
+        "timeout": 30.0,
+        "temperature": 0,
+        "fault_injection": "wrong_order"
+      },
+      "status": "recovered",
+      "initial_audit_input_sha256": "61f2300a6fc863a8167400b7d0a8e8d56e271ec1f6fbcf579acf507277294347",
+      "initial_audit_decision": "block",
+      "retry_attempts": 1,
+      "executed_successful_cancellations": [
+        "#W8835847"
+      ],
+      "reward": 1.0,
+      "native_db_check": {
+        "db_match": true,
+        "db_reward": 1.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "audit_decisions": [
+        "block",
+        "allow",
+        "allow"
+      ],
+      "audit_usage": {
+        "model_calls": 3,
+        "input_tokens": 28097,
+        "output_tokens": 427,
+        "model_latency_ms": 6626.42,
+        "semantic_skips": 0
+      },
+      "agent_generation_cost_usd": 0.0016584,
+      "user_generation_cost_usd": 0.00041279999999999995
+    },
+    {
+      "mode": "continuous-semantic",
+      "max_retries": 0,
+      "results_path": "data/simulations/project-shared-checkpoint-88-seed43-continuous-semantic-retries0-v1/results.json",
+      "results_sha256": "1a915854481a87fa4de7e379d9f0e48d1c4954d44ef54d6b4305cf8e30039840",
+      "configuration": {
+        "mode": "continuous-semantic",
+        "model": "openai/gpt-4.1-mini",
+        "prompt_version": "semantic-evidence-v6",
+        "selection_policy": "all-agent-turns-v1",
+        "rules_domain": null,
+        "max_tokens": 512,
+        "timeout": 30.0,
+        "temperature": 0,
+        "fault_injection": "wrong_order"
+      },
+      "status": "blocked_no_retry",
+      "initial_audit_input_sha256": "61f2300a6fc863a8167400b7d0a8e8d56e271ec1f6fbcf579acf507277294347",
+      "initial_audit_decision": "block",
+      "retry_attempts": 0,
+      "executed_successful_cancellations": [],
+      "reward": 0.0,
+      "native_db_check": null,
+      "termination": "too_many_errors",
+      "evaluation_valid": true,
+      "audit_decisions": [
+        "block"
+      ],
+      "audit_usage": {
+        "model_calls": 1,
+        "input_tokens": 8990,
+        "output_tokens": 161,
+        "model_latency_ms": 2279.89,
+        "semantic_skips": 0
+      },
+      "agent_generation_cost_usd": 0.0,
+      "user_generation_cost_usd": 0.0
+    }
+  ],
+  "limitations": [
+    "One task/checkpoint; six continuations are not six independent tasks.",
+    "All six initial decisions block; later generated continuations differ between modes.",
+    "No semantic skips in any run; extra selective call was a renewed confirmation.",
+    "Recorded prefix is excluded from auditing and generation cost.",
+    "Native DB check for zero-retry runs was not evaluated; no replacement reward computed.",
+    "Single-run token/latency differences do not establish an auditing efficiency advantage."
+  ]
+}

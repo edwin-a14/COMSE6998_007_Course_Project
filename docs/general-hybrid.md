@@ -136,8 +136,13 @@ Retry policy:
 This is bounded pre-action/pre-delivery revision, **not arbitrary goal-stage
 checkpoint rollback**. Already executed operations are not undone. Allowed batch
 execution is also not transactional: a later tool failure does not roll back an
-earlier successful tool. Legacy cancellation fault/checkpoint flags are rejected
-with the new model modes. General fault integration remains separate work.
+earlier successful tool. The shared modes support `--inject-wrong-order`, with
+fault-specific cancellation retries bounded even across allowed lookups.
+`--no-recovery` is available for that experiment and sets its budget to zero.
+Other legacy fault flags and recorded checkpoints remain unsupported. See the
+[shared recovery runbook](shared-retail-recovery.md) for construction checks,
+diagnostics and live commands. The injected original call labels the outcome;
+it never supplies a hidden guard that forces the agent's correction.
 
 ## 4. Output schema and experiment accounting
 
@@ -283,7 +288,7 @@ Observed development checks (not broad performance claims):
 
 Remaining work is experimental, plus any separately agreed extensions: select a
 representative evaluation set; compare quality/cost and report error coverage;
-integrate controlled faults with the new runtime if required; implement genuine
+expand the shared wrong-order smoke to a matched recovery study; implement genuine
 goal-stage checkpoints if the final project claims them; prepare plots/report/demo.
 Do not claim that current tests prove hybrid superiority, general recovery success,
 or production readiness. The framework handoff is complete within the stated scope.
