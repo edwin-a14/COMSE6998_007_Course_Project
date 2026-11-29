@@ -2,6 +2,7 @@
 
 import argparse
 import math
+from hashlib import sha256
 from pathlib import Path
 from random import Random
 
@@ -19,7 +20,7 @@ from tau2.user.user_simulator import UserSimulator
 
 from deterministic_audit import DOMAIN_CONFIGS, GeneralDeterministicAuditor
 from audit_core.auditors import SemanticAuditor, SelectiveSemanticAuditor
-from audit_core.modes import MODEL_MODES, build_model_auditor
+from audit_core.modes import MODEL_MODES, SHARED_MODES, build_shared_auditor
 from tau2_model_audit import ModelAuditOrchestrator
 from tau2_adapter import tool_specs, audit_context
 from replay_cancellation_audit import cancellation_batch
@@ -38,13 +39,13 @@ def main(argv: list[str] | None = None) -> None:
         "--audit",
         choices=(
             "off", "deterministic", "deterministic-general", "semantic", "continuous",
-            *RULE_AUDIT_MODES, *MODEL_MODES,
+            *RULE_AUDIT_MODES, *SHARED_MODES,
         ),
         default="off",
     )
     parser.add_argument("--audit-llm", default="openai/gpt-4.1-mini")
     parser.add_argument('--audit-max-retries', type=int, default=2,
-                        help='Additional attempts after a blocked model-audited proposal')
+                        help='Additional attempts after a blocked shared-runtime proposal')
     parser.add_argument('--audit-max-tokens', type=int, default=512)
     parser.add_argument('--audit-timeout', type=float, default=30)
     faults = parser.add_mutually_exclusive_group()
@@ -54,7 +55,7 @@ def main(argv: list[str] | None = None) -> None:
     )
     faults.add_argument(
         "--inject-wrong-order", action="store_true",
-        help="Substitute another observed pending order and allow one retry",
+        help="Substitute another observed pending order; shared modes use --audit-max-retries",
     )
     faults.add_argument(
         "--inject-unretrieved-order", action="store_true",
@@ -82,7 +83,7 @@ def main(argv: list[str] | None = None) -> None:
     )
     parser.add_argument(
         "--no-recovery", action="store_true",
-        help="End the checkpoint run if the injected cancellation is blocked",
+        help="Disable recovery for a recorded cancellation or shared-mode wrong-order experiment",
     )
     parser.add_argument("--task-id", default="88")
     parser.add_argument("--task-split", choices=("train", "test", "base"), default="train")
@@ -96,19 +97,21 @@ def main(argv: list[str] | None = None) -> None:
         parser.error(f"Output already exists: {args.output}")
     if args.max_steps < 1:
         parser.error("--max-steps must be positive")
-    if args.no_recovery and args.checkpoint is None:
-        parser.error("--no-recovery requires --checkpoint")
+    if args.no_recovery and args.checkpoint is None and not (
+        args.audit in SHARED_MODES and args.inject_wrong_order
+    ):
+        parser.error("--no-recovery requires --checkpoint or a shared-mode --inject-wrong-order run")
     if args.inject_cancellation_fault and args.audit not in ("deterministic", *RULE_AUDIT_MODES):
         parser.error("--inject-cancellation-fault requires --audit deterministic, rules-only, or hybrid")
     if args.audit_max_tokens < 1 or not math.isfinite(args.audit_timeout) or args.audit_timeout <= 0:
         parser.error('--audit-max-tokens and --audit-timeout must be positive and finite')
     if args.audit_max_retries < 0:
         parser.error('--audit-max-retries must be nonnegative')
-    if args.audit in MODEL_MODES and (
-        args.checkpoint or args.no_recovery or any(value for key, value in vars(args).items()
-                                                 if key.startswith('inject_'))
+    if args.audit in SHARED_MODES and any(
+        value for key, value in vars(args).items()
+        if key.startswith('inject_') and key != 'inject_wrong_order'
     ):
-        parser.error('Model batch modes do not yet support fault injection or checkpoint recovery')
+        parser.error('Shared batch modes support only --inject-wrong-order or --checkpoint')
     config = TextRunConfig(
         domain="retail",
         task_split_name=args.task_split,
@@ -124,9 +127,11 @@ def main(argv: list[str] | None = None) -> None:
         parser.error(str(exc))
 
     checkpoint = None
+    checkpoint_source_sha256 = None
     if args.checkpoint is not None:
         try:
             source_task, history, call, batch = cancellation_batch(args.checkpoint)
+            checkpoint_source_sha256 = sha256(args.checkpoint.read_bytes()).hexdigest()
         except (OSError, ValueError) as exc:
             parser.error(f"Cannot load checkpoint: {exc}")
         if source_task != task.id:
@@ -136,6 +141,8 @@ def main(argv: list[str] | None = None) -> None:
             parser.error("Checkpoint must end with a customer turn awaiting an agent response")
         if retail_cancellation_block_reason(call) is not None:
             parser.error("Checkpoint needs a cancellation with valid arguments")
+        if args.audit in SHARED_MODES and (len(batch) != 1 or call.requestor != 'assistant'):
+            parser.error('Shared checkpoint needs a singleton assistant cancellation batch')
         _, observed = cancellation_context(history)
         earlier_orders = frozenset(
             order_id for earlier in batch[:batch.index(call)]
@@ -165,7 +172,7 @@ def main(argv: list[str] | None = None) -> None:
     )
     # Match the seed of the first trial in the stock benchmark CLI.
     trial_seed = Random(config.seed).randint(0, 1_000_000)
-    orchestrator_class = ModelAuditOrchestrator if args.audit in MODEL_MODES else AuditOrchestrator
+    orchestrator_class = ModelAuditOrchestrator if args.audit in SHARED_MODES else AuditOrchestrator
     orchestrator = orchestrator_class(
         domain=config.domain,
         agent=agent,
@@ -206,20 +213,24 @@ def main(argv: list[str] | None = None) -> None:
         return feedback + " Review the request and earlier tool results before proposing the next action."
 
     general_auditor = None
-    if args.audit in MODEL_MODES:
+    if args.audit in SHARED_MODES:
+        uses_model = args.audit in MODEL_MODES
         orchestrator.configure_audit(
-            build_model_auditor(args.audit, model=args.audit_llm,
+            build_shared_auditor(args.audit, model=args.audit_llm if uses_model else None,
                                rules_config=DOMAIN_CONFIGS[config.domain],
                                max_tokens=args.audit_max_tokens, timeout=args.audit_timeout),
             tool_specs(environment), audit_context(environment, config.domain),
-            max_retries=args.audit_max_retries,
+            max_retries=0 if args.no_recovery else args.audit_max_retries,
             configuration={
-                'mode': args.audit, 'model': args.audit_llm,
-                'prompt_version': SemanticAuditor.prompt_version,
+                'mode': args.audit, 'model': args.audit_llm if uses_model else None,
+                'prompt_version': SemanticAuditor.prompt_version if uses_model else None,
                 'selection_policy': ('all-agent-turns-v1' if args.audit == 'continuous-semantic'
-                                     else SelectiveSemanticAuditor.policy),
-                'rules_domain': config.domain if args.audit == 'general-hybrid' else None,
-                'max_tokens': args.audit_max_tokens, 'timeout': args.audit_timeout, 'temperature': 0,
+                                     else SelectiveSemanticAuditor.policy if uses_model else None),
+                'rules_domain': config.domain if args.audit in ('general-hybrid', 'shared-rules') else None,
+                'max_tokens': args.audit_max_tokens if uses_model else None,
+                'timeout': args.audit_timeout if uses_model else None,
+                'temperature': 0 if uses_model else None,
+                'fault_injection': 'wrong_order' if args.inject_wrong_order or checkpoint is not None else None,
             },
         )
     elif args.audit == "deterministic":
@@ -247,9 +258,12 @@ def main(argv: list[str] | None = None) -> None:
     }
     if checkpoint is not None:
         simulation.info["checkpoint_trace"] = str(args.checkpoint)
-        simulation.info["recovery_enabled"] = orchestrator.recovery_enabled
-    if args.audit in MODEL_MODES:
-        simulation.info["audit_model"] = args.audit_llm
+        simulation.info["checkpoint_source_sha256"] = checkpoint_source_sha256
+        simulation.info["recovery_enabled"] = (
+            orchestrator.recovery_enabled and orchestrator.audit_max_retries > 0
+            if args.audit in SHARED_MODES else orchestrator.recovery_enabled)
+    if args.audit in SHARED_MODES:
+        simulation.info["audit_model"] = args.audit_llm if uses_model else None
     if args.audit in ("semantic", "continuous", "hybrid"):
         simulation.info.update(audit_model=args.audit_llm, semantic_checks=semantic_checks)
     if general_auditor is not None:
@@ -261,8 +275,8 @@ def main(argv: list[str] | None = None) -> None:
         output.write(results.model_dump_json(indent=2))
 
     rejections = (simulation.info['model_audit']['counts']['blocked_proposals']
-                  if args.audit in MODEL_MODES else len(simulation.info.get("audit_rejections", [])))
-    if args.audit in MODEL_MODES:
+                  if args.audit in SHARED_MODES else len(simulation.info.get("audit_rejections", [])))
+    if args.audit in SHARED_MODES:
         print(f"Audit usage: {simulation.info['model_audit']['usage']}")
     print(
         f"Task {task.id}: reward={simulation.reward_info.reward:g}, "
@@ -284,7 +298,7 @@ def main(argv: list[str] | None = None) -> None:
             f"blocked by: {', '.join(rules) or 'none'}, "
             f"warnings: {', '.join(warnings) or 'none'}"
         )
-    if args.audit in MODEL_MODES and not simulation.info['model_audit']['evaluation_valid']:
+    if args.audit in SHARED_MODES and not simulation.info['model_audit']['evaluation_valid']:
         print('Auditor execution failed: exclude this run from agent-quality comparisons.')
         print(f"Saved {args.output}")
         raise SystemExit(1)
