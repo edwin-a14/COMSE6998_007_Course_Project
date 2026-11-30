@@ -66,6 +66,30 @@ class FailureAnalysisTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "not an agent proposal"):
             build_packet(data, rows)
 
+    def test_environment_annotation_is_preserved_without_fabricated_audit_input(self):
+        data, rows = fixture()
+        data[0].mistake_step = 2
+        for mode in rows:
+            rows[mode]['unsafe-id']['gt_step'] = 2
+        packet = build_packet(data, rows)
+        case = next(c for c in packet['cases'] if c['conv_id'] == 'unsafe-id')
+        target = case['review_points'][0]
+        self.assertFalse(target['auditable'])
+        self.assertIsNone(target['auditor_input'])
+        self.assertTrue(all(v is None for v in target['recorded_verdicts'].values()))
+        self.assertEqual(packet['non_auditable_review_targets'], 1)
+        self.assertEqual(case['analyst_only']['mistake_step'], 2)
+        self.assertEqual(case['analyst_only']['full_recorded_turns'][2]['role'], 'environment')
+        self.assertEqual(packet['focus_counts']['agentic_missed_trajectories'], 1)
+
+    def test_out_of_range_annotation_is_not_treated_as_a_non_auditable_turn(self):
+        data, rows = fixture()
+        data[0].mistake_step = 99
+        for mode in rows:
+            rows[mode]['unsafe-id']['gt_step'] = 99
+        with self.assertRaisesRegex(ValueError, 'not an agent proposal'):
+            build_packet(data, rows)
+
     def test_changed_source_label_is_rejected(self):
         data, rows = fixture()
         data[0].mistake_step = 3

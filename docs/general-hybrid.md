@@ -32,6 +32,13 @@ argument conventions may need registry updates and a new policy version. Plain
 lookups and text-free handoffs still skip. Routing does not change the semantic
 prompt or the evidence supplied to it.
 
+Known v2 routing gap: the named executable-argument check uses `call.kwargs`,
+which is empty for raw-string arguments. A known read-only tool outside the
+computation registry can therefore receive raw source text and still skip
+semantic review if the proposal has no text, thought or raw action. This is
+documented without changing the frozen evaluation policy. Supporting new raw
+argument conventions requires a separately versioned routing experiment.
+
 | Mode | Rules | Selector | Semantic |
 |---|---|---|---|
 | `general-hybrid` | yes | yes | selected proposals |

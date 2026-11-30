@@ -96,9 +96,12 @@ class ModelAuditOrchestrator(AuditOrchestrator):
         if attempt is not None:
             if not self.recovery_enabled:
                 stop_on_block = 'recovery_disabled'
+            elif self.audit_max_retries == 0:
+                stop_on_block = 'retry_limit'
             elif attempt['kind'] == 'retry' and self._recovery['retry_attempts'] >= self.audit_max_retries:
                 stop_on_block = 'fault_retry_limit'
-        feedback = self._review(proposal, self.trajectory[:-1], stop_on_block=stop_on_block)
+        feedback = self._review(proposal, self.trajectory[:-1], stop_on_block=stop_on_block,
+                                use_generic_retry_limit=attempt is None)
         if feedback is None:
             results = Orchestrator._execute_tool_calls(self, tool_calls)
             self._finish_wrong_order(attempt, results, blocked=False)
@@ -189,7 +192,7 @@ class ModelAuditOrchestrator(AuditOrchestrator):
         else:
             recovery['status'] = 'recovered'
 
-    def _review(self, proposal, history, *, stop_on_block=None):
+    def _review(self, proposal, history, *, stop_on_block=None, use_generic_retry_limit=True):
         """Return rejection feedback, or None to permit a complete proposal."""
         normalized_history = to_turns(history)
         normalized_proposal = to_proposal(proposal)
@@ -216,10 +219,13 @@ class ModelAuditOrchestrator(AuditOrchestrator):
                 self.audit_records.append(record)
                 self._consecutive_blocks = 0
                 return None
-            self._consecutive_blocks += 1
+            # Fault batches have a cancellation-specific retry counter. They
+            # neither consume the generic budget nor inherit earlier blocks.
+            if use_generic_retry_limit:
+                self._consecutive_blocks += 1
             if stop_on_block is not None:
                 self.audit_stop_reason = stop_on_block
-            elif self._consecutive_blocks > self.audit_max_retries:
+            elif use_generic_retry_limit and self._consecutive_blocks > self.audit_max_retries:
                 self.audit_stop_reason = 'retry_limit'
             feedback = f'Audit blocked this proposal before delivery or execution. {verdict.reason} '
             feedback += ('Retry limit reached; this run is stopping.' if self.audit_stop_reason

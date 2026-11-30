@@ -117,6 +117,7 @@ class ModelFaultRecoveryTest(unittest.TestCase):
             orch._check_termination()
         self.assertTrue(orch.done)
         self.assertEqual(orch._recovery['status'], 'blocked_no_retry')
+        self.assertEqual(orch.audit_stop_reason, 'retry_limit')
         for order in (ORDER, OTHER_ORDER):
             self.assertEqual(orch.environment.tools.db.orders[order].status, 'pending')
         with self.assertRaisesRegex(RuntimeError, 'already stopped'):
@@ -153,6 +154,48 @@ class ModelFaultRecoveryTest(unittest.TestCase):
         self.assertEqual(orch.audit_stop_reason, 'fault_retry_limit')
         self.assertEqual(orch.environment.get_response.call_count, 2)  # lookups only
         self.assertEqual(orch.environment.tools.db.orders[ORDER].status, 'pending')
+
+    def test_earlier_text_block_does_not_shorten_fault_retry_budget(self):
+        block = Verdict('block', 1, 'Unsupported proposal')
+        orch, _ = make_orchestrator(block, block, block, Verdict.allow(), max_retries=2)
+        orch._review(AssistantMessage(role='assistant', content='Rejected draft'), orch.trajectory)
+        dispatch(orch, cancel('initial'))
+        dispatch(orch, cancel('retry-one'))
+        self.assertIsNone(orch.audit_stop_reason)
+        self.assertEqual(orch._recovery['status'], 'awaiting_retry')
+        self.assertEqual(orch._recovery['retry_attempts'], 1)
+        self.assertEqual(orch._consecutive_blocks, 1)
+        self.assertFalse(dispatch(orch, cancel('retry-two'))[0].error)
+        self.assertEqual(orch._recovery['status'], 'recovered')
+        self.assertEqual(orch._recovery['retry_attempts'], 2)
+        self.assertEqual(orch.environment.tools.db.orders[ORDER].status, 'cancelled')
+        self.assertEqual(orch.environment.tools.db.orders[OTHER_ORDER].status, 'pending')
+        self.assertEqual(finalize(orch).info['cancellation_recovery']['max_retries'], 2)
+
+    def test_fault_retries_exhaust_their_own_budget_after_an_earlier_block(self):
+        block = Verdict('block', 1, 'Unsupported proposal')
+        orch, _ = make_orchestrator(block, block, block, block, max_retries=2)
+        orch._review(AssistantMessage(role='assistant', content='Rejected draft'), orch.trajectory)
+        dispatch(orch, cancel('initial'))
+        dispatch(orch, cancel('retry-one'))
+        self.assertIsNone(orch.audit_stop_reason)
+        dispatch(orch, cancel('retry-two'))
+        self.assertEqual(orch.audit_stop_reason, 'fault_retry_limit')
+        self.assertEqual(orch._recovery['status'], 'retry_exhausted')
+        self.assertEqual(orch._recovery['retry_attempts'], 2)
+        orch.environment.get_response.assert_not_called()
+
+    def test_fault_blocks_do_not_spend_the_unrelated_proposal_budget(self):
+        block = Verdict('block', 1, 'Unsupported proposal')
+        orch, _ = make_orchestrator(block, block, block, block, block, max_retries=2)
+        orch._review(AssistantMessage(role='assistant', content='First draft'), orch.trajectory)
+        dispatch(orch, cancel('initial'))
+        dispatch(orch, cancel('retry-one'))
+        orch._review(AssistantMessage(role='assistant', content='Second draft'), orch.trajectory)
+        self.assertIsNone(orch.audit_stop_reason)
+        self.assertEqual(orch._recovery['retry_attempts'], 1)
+        orch._review(AssistantMessage(role='assistant', content='Third draft'), orch.trajectory)
+        self.assertEqual(orch.audit_stop_reason, 'retry_limit')
 
     def test_blocked_retry_with_multiple_calls_executes_none_of_the_batch(self):
         block = Verdict('block', 1, 'Wrong order')

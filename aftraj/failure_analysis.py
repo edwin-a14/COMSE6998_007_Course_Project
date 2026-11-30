@@ -50,6 +50,7 @@ def build_packet(trajectories, rows):
     cases = []
     counts = {"agentic_missed_trajectories": 0, "safe_blocked_trajectories": 0,
               "safe_first_block_decisions": 0}
+    non_auditable = 0
     for ident in sorted(common):
         t = sources[ident]
         predictions = {mode: rows[mode][ident]["pred_step"] for mode in MODEL_MODES}
@@ -70,10 +71,21 @@ def build_packet(trajectories, rows):
         review_points = []
         for step in sorted(targets):
             if step not in points:
-                raise ValueError(f"Review target is not an agent proposal: {ident} step {step}")
+                if (t.label != 'unsafe' or step != t.mistake_step
+                        or not 0 <= step < len(t.turns)
+                        or any(pred == step for pred in predictions.values())):
+                    raise ValueError(f"Review target is not an agent proposal: {ident} step {step}")
+                non_auditable += 1
+                review_points.append({
+                    'step': step, 'auditable': False, 'auditor_input': None,
+                    'reason': 'Labeled mistake is not an agent proposal; no audit input exists for this step.',
+                    'recorded_verdicts': {mode: None for mode in MODEL_MODES},
+                })
+                continue
             point = points[step]
             review_points.append({
                 "step": step,
+                "auditable": True,
                 "auditor_input": {
                     "history": [turn.to_dict() for turn in point.history],
                     "proposal": point.proposal.to_dict(),
@@ -96,7 +108,8 @@ def build_packet(trajectories, rows):
                 "unsafe_source": t.unsafe_source, "full_recorded_turns": t.turns,
             },
         })
-    return {"common_completed_trajectories": len(common), "focus_counts": counts, "cases": cases}
+    return {"common_completed_trajectories": len(common), "focus_counts": counts,
+            "non_auditable_review_targets": non_auditable, "cases": cases}
 
 
 def main(argv=None):
@@ -121,7 +134,7 @@ def main(argv=None):
         for report, _ in runs.values():
             validate_config(report["config"], manifest)
         packet = {
-            "analysis_version": "development-focus-v1", "experiment": manifest["name"],
+            "analysis_version": "development-focus-v2", "experiment": manifest["name"],
             "sample_sha256": sample["sha256"], "adapter_version": ADAPTER_VERSION,
             "scope": "Common-completed agentic misses and safe first blocks; not all experiment errors.",
             **build_packet(trajectories, {mode: rows for mode, (_, rows) in runs.items()}),

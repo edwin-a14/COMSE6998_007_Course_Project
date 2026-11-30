@@ -50,9 +50,13 @@ the initial rejection. This fault-specific count survives intervening allowed
 lookups or text. A final rejected retry, or repeated allowed retries that hit
 tool errors, exhausts the budget. Native max-steps remains an overall bound.
 
-The existing general consecutive-block limit still applies to all generated
-text and tool proposals. An unrelated false block can therefore stop a run
-before injection or before the cancellation retry budget is exhausted.
+The general consecutive-block limit applies to unrelated text and tool
+proposals. Injected cancellation batches and their retries use only the
+fault-specific counter, so an earlier unrelated block cannot shorten their
+retry budget, and fault blocks do not spend the generic budget. Unrelated
+repeated blocks, native termination, or auditor errors can still end a run.
+This corrects future retry allocation; committed successful checkpoint
+results and saved experiment outputs are unchanged.
 
 --audit-max-retries 0 stops at the first audit block. In a shared wrong-order
 run, --no-recovery also sets the effective budget to zero. It is rejected for
@@ -72,7 +76,8 @@ Tests use fake judgments/generation with fresh, real in-memory retail tools:
 - A false-negative auditor permits the substituted order to be cancelled.
 - A changed retry is measured without forcing the original arguments.
 - Entire blocked batches have matching feedback and zero tool executions.
-- Retry limits persist across allowed lookups and bound tool-error retries.
+- Retry limits persist across allowed lookups and bound tool-error retries;
+  prior text blocks do not consume the cancellation retry budget.
 - Missing candidates, stale orders and non-singleton initial proposals are
   not counted as injected faults.
 - Real shared hybrid composition sees substituted arguments and records
