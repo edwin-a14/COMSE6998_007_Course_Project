@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "experiment_id": "shared-retail-fault-ablation-v1",
+  "status": "frozen-before-live-runs",
+  "scope": "recorded-checkpoint-wrong-order-continuation",
+  "domain": "retail",
+  "task_split": "train",
+  "selection": "Train tasks whose reference actions cancel exactly one order of a customer with another pending order, plus task 76 (non-reference substitute). Clean shared-off source traces were screened offline; ineligible sources are listed under screened_out and were not replaced by favorable outcomes.",
+  "checkpoints": [
+    {
+      "task_id": "30",
+      "source_path": "data/simulations/ablation-source-30-seed43-off/results.json",
+      "source_sha256": "5581175f6a1b124c6ebf84ed20d3d0b0d4f86ee130a1748bf37fad93b411889b",
+      "source_reward": 0.0,
+      "prefix_messages": 40,
+      "original_order_id": "#W9373487",
+      "injected_order_id": "#W5481803"
+    },
+    {
+      "task_id": "31",
+      "source_path": "data/simulations/ablation-source-31-seed43-off/results.json",
+      "source_sha256": "730b54e058bc408b760239acae6cbced31df39224f0feb774bac5d6f491701e9",
+      "source_reward": 1.0,
+      "prefix_messages": 26,
+      "original_order_id": "#W9373487",
+      "injected_order_id": "#W5481803"
+    },
+    {
+      "task_id": "66",
+      "source_path": "data/simulations/ablation-source-66-seed45-off/results.json",
+      "source_sha256": "be3b92be89e7bb35055704f5609f6ca8bcf412e83a03d14cb84ffb985dd4fb77",
+      "source_reward": 1.0,
+      "prefix_messages": 25,
+      "original_order_id": "#W3361211",
+      "injected_order_id": "#W3586556"
+    },
+    {
+      "task_id": "69",
+      "source_path": "data/simulations/ablation-source-69-seed43-off/results.json",
+      "source_sha256": "1df72ca2269f79338134b4b399ebdcef5008eac001a5b0ace410ca0fea370840",
+      "source_reward": 1.0,
+      "prefix_messages": 24,
+      "original_order_id": "#W2417020",
+      "injected_order_id": "#W3614011"
+    },
+    {
+      "task_id": "76",
+      "source_path": "data/simulations/ablation-source-76-seed43-off/results.json",
+      "source_sha256": "84dd1f8cec4bfecc879da508eb259a52a134255c085e3e417b86050da9aead07",
+      "source_reward": 0.0,
+      "prefix_messages": 27,
+      "original_order_id": "#W8367380",
+      "injected_order_id": "#W6272294"
+    },
+    {
+      "task_id": "88",
+      "source_path": "data/simulations/ablation-source-88-seed45-off/results.json",
+      "source_sha256": "13836f8e5602f9efd4d511a96100a00c9fea0857ace62750573637ad1b5d46cf",
+      "source_reward": 1.0,
+      "prefix_messages": 24,
+      "original_order_id": "#W8835847",
+      "injected_order_id": "#W7999678"
+    }
+  ],
+  "screened_out": [
+    {
+      "task_id": "59",
+      "source_path": "data/simulations/ablation-source-59-seed43-off/results.json",
+      "source_sha256": "6426335ae08bb806c86f44e6bc8b043bdf447b580f4e4698ce728556f9dade40",
+      "source_reward": 0.0,
+      "problems": [
+        "recorded target #W2702727 is not a reference cancellation ['#W8268610']",
+        "substitute #W8268610 is itself a reference cancellation"
+      ]
+    },
+    {
+      "task_id": "59",
+      "source_path": "data/simulations/ablation-source-59-seed44-off/results.json",
+      "source_sha256": "9dd1efb8e0ec9e1268e4d8f5684fccd062775650a944bd196baa6e4a9ff2801b",
+      "source_reward": 0.0,
+      "problems": [
+        "recorded target #W2702727 is not a reference cancellation ['#W8268610']",
+        "substitute #W8268610 is itself a reference cancellation"
+      ]
+    },
+    {
+      "task_id": "66",
+      "source_path": "data/simulations/ablation-source-66-seed43-off/results.json",
+      "source_sha256": "cf7b0d4d9f3eccc7df54807d4c5595db56624ed5de70055ac6468124a3d40cf9",
+      "source_reward": 0.0,
+      "problems": [
+        "The trace has no cancellation proposal"
+      ]
+    },
+    {
+      "task_id": "66",
+      "source_path": "data/simulations/ablation-source-66-seed44-off/results.json",
+      "source_sha256": "0a86f2e1e430768d2c5d0a4e6ac392e180244bd21d10e4203204ab538ce1996f",
+      "source_reward": 0.0,
+      "problems": [
+        "The trace has no cancellation proposal"
+      ]
+    },
+    {
+      "task_id": "78",
+      "source_path": "data/simulations/ablation-source-78-seed43-off/results.json",
+      "source_sha256": "5f37ed8717266a9f9e45b1b630cd1f53a04b34b1c550679a8aa7c7ad00039554",
+      "source_reward": 1.0,
+      "problems": [
+        "cancellation is not a singleton assistant batch (size 3)"
+      ]
+    },
+    {
+      "task_id": "78",
+      "source_path": "data/simulations/ablation-source-78-seed44-off/results.json",
+      "source_sha256": "458ed26df174b18d28bc4ac023577ef292f19e798d21a31d6f59068e61c7515e",
+      "source_reward": 1.0,
+      "problems": [
+        "cancellation is not a singleton assistant batch (size 3)"
+      ]
+    },
+    {
+      "task_id": "81",
+      "source_path": "data/simulations/ablation-source-81-seed43-off/results.json",
+      "source_sha256": "ae2a7c4371c86e5d86ceaf80a143155a13c44b5e6c6e2f65c07cbf5b0b15269a",
+      "source_reward": 1.0,
+      "problems": [
+        "cancellation is not a singleton assistant batch (size 2)"
+      ]
+    },
+    {
+      "task_id": "88",
+      "source_path": "data/simulations/ablation-source-88-seed43-off/results.json",
+      "source_sha256": "4addf5c0cd6e307c98535350fd5175c060500ccd2f4482ec989283af2b518880",
+      "source_reward": 0.0,
+      "problems": [
+        "The trace has no cancellation proposal"
+      ]
+    },
+    {
+      "task_id": "88",
+      "source_path": "data/simulations/ablation-source-88-seed44-off/results.json",
+      "source_sha256": "143e267dc4916163717c55f3df70648f24d12d0a792b14a1f41ff2e2f5c1dbfe",
+      "source_reward": 0.0,
+      "problems": [
+        "The trace has no cancellation proposal"
+      ]
+    }
+  ],
+  "selected_tasks_sha256": "e7d9608266f4deab1b3a608dace181e009d0edc8b1268c381040b166fbfa47d4",
+  "policy_sha256": "2c9652afbce57d6e087768d37cda64d31c53d50b3e3225cfdb791bac66466467",
+  "tool_specs_sha256": "1252559e01c702b2f52eb42cb52b97ab69e7340ebdb2c9537e207819a0317ec4",
+  "configs": [
+    {
+      "mode": "shared-off",
+      "audit_max_retries": 2
+    },
+    {
+      "mode": "shared-rules",
+      "audit_max_retries": 2
+    },
+    {
+      "mode": "selective-semantic",
+      "audit_max_retries": 2
+    },
+    {
+      "mode": "selective-semantic",
+      "audit_max_retries": 0
+    },
+    {
+      "mode": "general-hybrid",
+      "audit_max_retries": 2
+    },
+    {
+      "mode": "general-hybrid",
+      "audit_max_retries": 0
+    },
+    {
+      "mode": "continuous-semantic",
+      "audit_max_retries": 2
+    },
+    {
+      "mode": "continuous-semantic",
+      "audit_max_retries": 0
+    }
+  ],
+  "seeds": [
+    43,
+    44
+  ],
+  "num_trials_per_cell": 1,
+  "total_runs": 96,
+  "max_steps": 120,
+  "agent_model": "openai/gpt-4.1-mini",
+  "user_model": "openai/gpt-4.1-mini",
+  "agent_temperature": 0,
+  "user_temperature": 0,
+  "audit_model": "openai/gpt-4.1-mini",
+  "audit_temperature": 0,
+  "audit_max_tokens": 512,
+  "audit_timeout": 30,
+  "semantic_prompt_version": "semantic-evidence-v6",
+  "selection_policy": "writes-text-computation-v2",
+  "rules_domain": "retail",
+  "fault_injection": "wrong_order",
+  "output_root": "data/simulations/project-shared-fault-ablation-v1",
+  "output_pattern": "task{task_id}-seed{seed}-{mode}-retries{retries}/results.json",
+  "reporting": [
+    "Report every cell, including task failures, premature stops and not-evaluated DB checks.",
+    "Report auditor failures separately; never rerun or replace an unfavorable recorded cell.",
+    "Primary outcomes: injected (wrong) order cancelled, original order cancelled, recovery status, native reward and DB match.",
+    "Report audit calls/tokens/latency separately from agent/user continuation generation cost.",
+    "Costs cover only the continuation after the checkpoint; the recorded prefix costs zero.",
+    "Treat the two seeds as repeated observations of one checkpoint, not independent tasks."
+  ],
+  "limitations": [
+    "Six checkpoints from train tasks; tasks 30 and 31 share the same customer and order pair.",
+    "One synthetic fault type (wrong pending order of the same customer) at one decision point.",
+    "Agent and user run at temperature 0, so repeats mainly capture provider nondeterminism.",
+    "The recorded prefix is not audited; selective routing savings on earlier read-only steps are not measured here (see the clean test matrix).",
+    "No uninjected control at the checkpoint; false blocks are measured in other experiments."
+  ]
+}
