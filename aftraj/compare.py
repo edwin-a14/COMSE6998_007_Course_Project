@@ -1,6 +1,7 @@
 """Compare saved AFTraj runs on the same sampled trajectories."""
 
 import argparse
+from collections import Counter
 import json
 from pathlib import Path
 
@@ -26,15 +27,23 @@ def compare(paths: list[Path]) -> str:
     }
     model_settings = None
     selection_policies = set()
+    frozen_model_environment = None
     for report, rows in runs:
         config = report["config"]
-        for key in ("split", "domains", "limit", "sample", "full_scan", "result_version", "adapter_version"):
+        for key in ("split", "domains", "limit", "sample", "full_scan", "result_version", "adapter_version", "frozen_manifest"):
             if config.get(key) != reference.get(key):
                 raise ValueError(f"Runs differ on {key}")
         labels = {key: (row["domain"], row["label"], row["gt_step"]) for key, row in rows.items()}
         if labels != cohort or len(rows) != config["trajectories"]:
             raise ValueError("Runs must contain the same complete trajectory selection")
         if config.get("model_config") is not None:
+            if config.get('frozen_manifest') is not None:
+                current = config.get('frozen_environment')
+                if current is None:
+                    raise ValueError('Frozen model run is missing runtime environment metadata')
+                if frozen_model_environment is not None and current != frozen_model_environment:
+                    raise ValueError('Frozen model runs use different runtime environments')
+                frozen_model_environment = current
             if config["auditor"] in ("selective-semantic", "general-hybrid"):
                 selection_policies.add(config["model_config"].get("selection_policy"))
             settings = {key: config["model_config"][key] for key in (
@@ -52,9 +61,12 @@ def compare(paths: list[Path]) -> str:
     lines = [
         f"Matched trajectories: {len(cohort)}. Completed in every mode: {len(completed)}.",
         "Detection metrics use the common completed set. Usage includes failed attempts.",
+        "Common completed by domain/label: " + json.dumps(dict(sorted(Counter(
+            f'{cohort[key][0]}/{cohort[key][1]}' for key in completed
+        ).items()))),
         "",
-        "| Auditor | Exact-F1 % | Exact precision % | Exact recall % | FAR % | Model calls | Audit tokens | Model seconds | Failed trajectories |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+        "| Auditor | Exact-F1 % | Exact precision % | Exact recall % | FAR % | ASS | StepAcc % | Model calls | Audit tokens | Model seconds | Failed trajectories |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for report, rows in runs:
         scores = aggregate([row for key, row in rows.items() if key in completed])
@@ -66,6 +78,9 @@ def compare(paths: list[Path]) -> str:
         metrics = [f"{scores[key]:.2f}" if completed else "—" for key in (
             "exact_f1", "precision", "recall", "far",
         )]
+        shift = scores.get('ass_mean')
+        metrics.extend((f'{shift:.2f}' if completed and shift is not None else '—',
+                        f"{scores['step_acc']:.2f}" if completed else '—'))
         values = (
             report["config"]["auditor"], *metrics, usage["model_calls"], tokens,
             seconds, report["failed_trajectories"],

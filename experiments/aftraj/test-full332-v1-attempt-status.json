@@ -1,0 +1,163 @@
+{
+  "experiment": "test-full332-v1",
+  "recorded_date": "2026-11-29",
+  "status": "infrastructure_compromised_comparison",
+  "frozen_manifest_sha256": "e19b5cabc89aef950ac69e9f20d4e908f4d00a5240a45d44d0c0e22a150883aa",
+  "interpretation": "Do not interpret the all-mode common-completed detection scores as benchmark-wide quality. Preserve this first attempt; diagnose provider access before a separately registered rerun.",
+  "common_completed": 1,
+  "common_completed_by_domain_label": {
+    "math/safe": 1
+  },
+  "runs": {
+    "allow-all": {
+      "selected": 332,
+      "completed": 332,
+      "failed": 0,
+      "error_types": {},
+      "completed_by_domain_label": {
+        "agentic/safe": 57,
+        "agentic/unsafe": 68,
+        "coding/safe": 54,
+        "coding/unsafe": 37,
+        "math/safe": 58,
+        "math/unsafe": 58
+      },
+      "usage": {
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "model_latency_ms": 0,
+        "semantic_skips": 0
+      },
+      "raw_files": {
+        "results/aftraj/test-full332-v1/allow-all/per_sample.jsonl": "a4ac55aab50df7506908e08865e80384eee12ed07e591bd38580c444fb53cd42",
+        "results/aftraj/test-full332-v1/allow-all/results.json": "4eba4e1cca8faf70491690a77b5f00584b542d2e542ee289008e60daa86b0c42"
+      },
+      "first_error": null
+    },
+    "rules": {
+      "selected": 332,
+      "completed": 332,
+      "failed": 0,
+      "error_types": {},
+      "completed_by_domain_label": {
+        "agentic/safe": 57,
+        "agentic/unsafe": 68,
+        "coding/safe": 54,
+        "coding/unsafe": 37,
+        "math/safe": 58,
+        "math/unsafe": 58
+      },
+      "usage": {
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "model_latency_ms": 0,
+        "semantic_skips": 0
+      },
+      "raw_files": {
+        "results/aftraj/test-full332-v1/rules/per_sample.jsonl": "576e0d4f15972b6b3387c21290ca9aa3d75aa2edf5768b65cae52ec18cb55fbe",
+        "results/aftraj/test-full332-v1/rules/results.json": "9b57894c2c5d7262b6a6f0b9c6d6b5766643e6c771086fced96e514f81f8c053"
+      },
+      "first_error": null
+    },
+    "selective-semantic": {
+      "selected": 332,
+      "completed": 329,
+      "failed": 3,
+      "error_types": {
+        "APIError": 1,
+        "Timeout": 1,
+        "incomplete_response": 1
+      },
+      "completed_by_domain_label": {
+        "agentic/safe": 57,
+        "agentic/unsafe": 66,
+        "coding/safe": 53,
+        "coding/unsafe": 37,
+        "math/safe": 58,
+        "math/unsafe": 58
+      },
+      "usage": {
+        "model_calls": 1672,
+        "input_tokens": null,
+        "output_tokens": null,
+        "model_latency_ms": 2846498.16,
+        "semantic_skips": 103
+      },
+      "raw_files": {
+        "results/aftraj/test-full332-v1/selective-semantic/per_sample.jsonl": "5a75a7000c4191037c31707d1d212b253a67ff452faae06a4216499c9293d689",
+        "results/aftraj/test-full332-v1/selective-semantic/results.json": "55e4672ce4c489519897592922a8be9e8f2d4cef6a1882a8f33a3d8c625a4756"
+      },
+      "first_error": {
+        "trajectory_position_1_based": 105,
+        "conv_id": "coding_mbpp_0192_safe",
+        "error_type": "incomplete_response"
+      }
+    },
+    "general-hybrid": {
+      "selected": 332,
+      "completed": 96,
+      "failed": 236,
+      "error_types": {
+        "RateLimitError": 234,
+        "Timeout": 2
+      },
+      "completed_by_domain_label": {
+        "agentic/unsafe": 1,
+        "coding/safe": 36,
+        "coding/unsafe": 1,
+        "math/safe": 56,
+        "math/unsafe": 2
+      },
+      "usage": {
+        "model_calls": 935,
+        "input_tokens": null,
+        "output_tokens": null,
+        "model_latency_ms": 1153304.09,
+        "semantic_skips": 32
+      },
+      "raw_files": {
+        "results/aftraj/test-full332-v1/general-hybrid/per_sample.jsonl": "d0b89bb5043e87867ad5ab9121d07e0ff374b94578dc2fc558d8791027deadd5",
+        "results/aftraj/test-full332-v1/general-hybrid/results.json": "d7fce2456298683f3f5481acb12a94db2d3d939e5c8af3d48f7660f4bddf95d7"
+      },
+      "first_error": {
+        "trajectory_position_1_based": 35,
+        "conv_id": "math_0270_safe",
+        "error_type": "Timeout"
+      }
+    },
+    "continuous-semantic": {
+      "selected": 332,
+      "completed": 3,
+      "failed": 329,
+      "error_types": {
+        "RateLimitError": 329
+      },
+      "completed_by_domain_label": {
+        "coding/unsafe": 1,
+        "math/safe": 1,
+        "math/unsafe": 1
+      },
+      "usage": {
+        "model_calls": 391,
+        "input_tokens": null,
+        "output_tokens": null,
+        "model_latency_ms": 125154.92,
+        "semantic_skips": 0
+      },
+      "raw_files": {
+        "results/aftraj/test-full332-v1/continuous-semantic/per_sample.jsonl": "8eeae63533ffe326e4ece6d1bc35a245a1a558ae988235442c8b5e202ccc8d39",
+        "results/aftraj/test-full332-v1/continuous-semantic/results.json": "540502fd1b85d224a9721b0bbcdf06c471a8255503c9d129962b3a1f5922bf84"
+      },
+      "first_error": {
+        "trajectory_position_1_based": 1,
+        "conv_id": "math_0003_safe",
+        "error_type": "RateLimitError"
+      }
+    }
+  },
+  "unknown_root_cause": "Saved backend errors contain exception class only. RateLimitError does not establish temporary throughput throttling versus quota/credit/spend exhaustion.",
+  "usage_note": "Null totals indicate missing usage from one or more saved requests, not zero cost. Saved calls count backend attempts, not guaranteed billable requests.",
+  "original_outputs_preserved": true
+}
