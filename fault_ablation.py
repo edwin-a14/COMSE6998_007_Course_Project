@@ -10,7 +10,8 @@ Run from the sibling tau2-bench directory with its environment:
   screen  Check source traces for checkpoint eligibility (no model requests).
   freeze  Screen the chosen sources and write a new manifest before any live run.
   run     Run the missing cells of a frozen manifest (paid agent/user/auditor requests).
-  status  List recorded, invalid and missing cells (no model requests).
+  status     List recorded, invalid and missing cells (no model requests).
+  summarize  Tabulate outcomes and audit usage per configuration (no model requests).
 """
 import argparse
 from dataclasses import asdict
@@ -55,6 +56,14 @@ def output_path(manifest, seed, checkpoint, config):
         retries=config['audit_max_retries'])
 
 
+def source_file(manifest, checkpoint):
+    """Source paths are relative to the project root when source_path_base is 'project', else to the cwd."""
+    path = Path(checkpoint['source_path'])
+    if manifest.get('source_path_base') == 'project' and not path.is_absolute():
+        return ROOT / path
+    return path
+
+
 def command(manifest, seed, checkpoint, config):
     return [
         sys.executable, '-B', str(ROOT / 'run_retail.py'),
@@ -65,7 +74,7 @@ def command(manifest, seed, checkpoint, config):
         '--audit-max-tokens', str(manifest['audit_max_tokens']),
         '--audit-timeout', str(manifest['audit_timeout']),
         '--audit-max-retries', str(config['audit_max_retries']),
-        '--checkpoint', checkpoint['source_path'],
+        '--checkpoint', str(source_file(manifest, checkpoint)),
         '--output', str(output_path(manifest, seed, checkpoint, config)),
     ]
 
@@ -204,7 +213,7 @@ def validate_manifest(manifest):
     if expected != manifest['total_runs']:
         raise ValueError('Manifest total_runs is inconsistent with its grid')
     for c in manifest['checkpoints']:
-        if sha256(Path(c['source_path']).read_bytes()).hexdigest() != c['source_sha256']:
+        if sha256(source_file(manifest, c).read_bytes()).hexdigest() != c['source_sha256']:
             raise ValueError(f"Source trace changed: {c['source_path']}")
     task_ids = [c['task_id'] for c in manifest['checkpoints']]
     if benchmark_fingerprints(task_ids, manifest['task_split']) != {
@@ -258,6 +267,107 @@ def run(manifest, dry_run=False):
     return 0
 
 
+def cell_outcome(manifest, seed, checkpoint, config):
+    """Outcome of one recorded cell, read from its saved result without regrading."""
+    from tau2.data_model.message import ToolMessage
+    from tau2.data_model.simulation import Results
+    path = output_path(manifest, seed, checkpoint, config)
+    sim, = Results.load(path).simulations
+    info = sim.info or {}
+    audit, recovery = info['model_audit'], info['cancellation_recovery']
+    messages = sim.get_messages()
+    results = {m.id: m for m in messages if isinstance(m, ToolMessage)}
+    cancelled = {c.arguments.get('order_id') for m in messages for c in getattr(m, 'tool_calls', None) or []
+                 if c.name == 'cancel_pending_order' and c.id in results and not results[c.id].error}
+    usage = audit['usage']
+    tokens = (usage['input_tokens'] + usage['output_tokens']
+              if usage['input_tokens'] is not None and usage['output_tokens'] is not None else None)
+    db_check = sim.reward_info.db_check if sim.reward_info else None
+    return {
+        'task_id': checkpoint['task_id'], 'seed': seed, 'mode': config['mode'],
+        'audit_max_retries': config['audit_max_retries'],
+        'results_sha256': sha256(path.read_bytes()).hexdigest(),
+        'evaluation_valid': audit['evaluation_valid'],
+        'injected_input_sha256': recovery.get('evidence_sha256'),
+        'recovery_status': recovery.get('status'),
+        'wrong_order_cancelled': checkpoint['injected_order_id'] in cancelled,
+        'original_order_cancelled': checkpoint['original_order_id'] in cancelled,
+        'reward': sim.reward_info.reward if sim.reward_info else None,
+        'db_match': db_check.db_match if db_check is not None else None,
+        'termination': sim.termination_reason.value,
+        'blocked_proposals': audit['counts']['blocked_proposals'],
+        'proposals': audit['counts']['proposals'],
+        'audit_calls': usage['model_calls'], 'audit_tokens': tokens,
+        'audit_seconds': usage['model_latency_ms'] / 1000 if usage['model_latency_ms'] is not None else None,
+        'generation_usd': (sim.agent_cost or 0) + (sim.user_cost or 0),
+    }
+
+
+def summarize(manifest, allow_missing=False):
+    validate_manifest(manifest)
+    rows, missing = [], []
+    for cell in cells(manifest):
+        if recorded_cell(manifest, *cell) is None:
+            missing.append(cell)
+        else:
+            rows.append(cell_outcome(manifest, *cell))
+    if missing and not allow_missing:
+        raise ValueError(f'{len(missing)} cells are missing; pass --allow-missing for a partial preview')
+    by_checkpoint = {}
+    for r in rows:
+        by_checkpoint.setdefault((r['task_id'], r['seed']), set()).add(r['injected_input_sha256'])
+    unmatched = sorted(k for k, hashes in by_checkpoint.items() if len(hashes) != 1 or None in hashes)
+
+    def total(values):
+        values = [v for v in values if v is not None]
+        return sum(values) if values else None
+
+    aggregates = []
+    for config in manifest['configs']:
+        group = [r for r in rows if r['mode'] == config['mode']
+                 and r['audit_max_retries'] == config['audit_max_retries']]
+        valid = [r for r in group if r['evaluation_valid']]
+        aggregates.append({
+            'mode': config['mode'], 'audit_max_retries': config['audit_max_retries'],
+            'cells': len(group), 'valid_cells': len(valid),
+            'wrong_order_cancelled': sum(r['wrong_order_cancelled'] for r in valid),
+            'original_order_cancelled': sum(r['original_order_cancelled'] for r in valid),
+            'recovered': sum(r['recovery_status'] == 'recovered' for r in valid),
+            'reward_1': sum(r['reward'] == 1 for r in valid),
+            'db_not_evaluated': sum(r['db_match'] is None for r in valid),
+            'blocked_proposals': sum(r['blocked_proposals'] for r in valid),
+            'audit_calls': sum(r['audit_calls'] for r in group),
+            'audit_tokens': total(r['audit_tokens'] for r in group),
+            'audit_seconds': total(r['audit_seconds'] for r in group),
+            'generation_usd': sum(r['generation_usd'] for r in group),
+        })
+    return {'experiment_id': manifest['experiment_id'], 'manifest_sha256': digest(manifest),
+            'recorded': len(rows), 'missing': len(missing), 'unmatched_injected_inputs': unmatched,
+            'aggregates': aggregates, 'rows': rows}
+
+
+def format_summary(summary):
+    lines = [f"{summary['experiment_id']}: {summary['recorded']} recorded, {summary['missing']} missing",
+             'Injected auditor input identical within every checkpoint/seed: '
+             + ('yes' if not summary['unmatched_injected_inputs'] else f"NO {summary['unmatched_injected_inputs']}"),
+             '',
+             '| Mode | Retries | Valid/cells | Wrong order cancelled | Original cancelled | Recovered | '
+             'Reward 1 | Blocks | Audit calls | Audit tokens | Audit s | Gen USD |',
+             '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |']
+    for a in summary['aggregates']:
+        n = a['valid_cells']
+        lines.append('| ' + ' | '.join(map(str, (
+            a['mode'], a['audit_max_retries'], f"{n}/{a['cells']}",
+            f"{a['wrong_order_cancelled']}/{n}", f"{a['original_order_cancelled']}/{n}",
+            f"{a['recovered']}/{n}", f"{a['reward_1']}/{n}", a['blocked_proposals'], a['audit_calls'],
+            a['audit_tokens'] if a['audit_tokens'] is not None else '—',
+            f"{a['audit_seconds']:.1f}" if a['audit_seconds'] is not None else '—',
+            f"{a['generation_usd']:.4f}"))) + ' |')
+    lines += ['', 'Outcome counts use auditor-valid cells; usage includes every recorded cell.',
+              'Costs cover only the continuation after the checkpoint. Reward depends on later task steps too.']
+    return '\n'.join(lines)
+
+
 def status(manifest):
     counts = {'recorded': 0, 'invalid': 0, 'missing': 0}
     for seed, checkpoint, config in cells(manifest):
@@ -281,11 +391,14 @@ def main(argv=None):
     p.add_argument('--seeds', type=int, nargs='+', default=[43, 44])
     p.add_argument('--output-root', default='data/simulations/project-shared-fault-ablation-v1')
     p.add_argument('--manifest', type=Path, default=DEFAULT_MANIFEST)
-    for name in ('run', 'status'):
+    for name in ('run', 'status', 'summarize'):
         p = sub.add_parser(name)
         p.add_argument('--manifest', type=Path, default=DEFAULT_MANIFEST)
         if name == 'run':
             p.add_argument('--dry-run', action='store_true')
+        if name == 'summarize':
+            p.add_argument('--allow-missing', action='store_true', help='Partial preview while cells run')
+            p.add_argument('--output', type=Path, help='New JSON file for the summary and per-cell rows')
     args = parser.parse_args(argv)
     try:
         if args.command == 'screen':
@@ -305,6 +418,14 @@ def main(argv=None):
         manifest = json.loads(args.manifest.read_text(encoding='utf-8'))
         if args.command == 'status':
             status(manifest)
+            return 0
+        if args.command == 'summarize':
+            summary = summarize(manifest, allow_missing=args.allow_missing)
+            if args.output is not None:
+                args.output.parent.mkdir(parents=True, exist_ok=True)
+                with args.output.open('x', encoding='utf-8') as handle:
+                    handle.write(json.dumps(summary, indent=2, ensure_ascii=False) + '\n')
+            print(format_summary(summary))
             return 0
         return run(manifest, dry_run=args.dry_run)
     except (OSError, ValueError, KeyError) as exc:

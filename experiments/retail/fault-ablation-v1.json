@@ -9,7 +9,7 @@
   "checkpoints": [
     {
       "task_id": "30",
-      "source_path": "data/simulations/ablation-source-30-seed43-off/results.json",
+      "source_path": "experiments/retail/fault-ablation-sources/task30-seed43-off.json",
       "source_sha256": "5581175f6a1b124c6ebf84ed20d3d0b0d4f86ee130a1748bf37fad93b411889b",
       "source_reward": 0.0,
       "prefix_messages": 40,
@@ -18,7 +18,7 @@
     },
     {
       "task_id": "31",
-      "source_path": "data/simulations/ablation-source-31-seed43-off/results.json",
+      "source_path": "experiments/retail/fault-ablation-sources/task31-seed43-off.json",
       "source_sha256": "730b54e058bc408b760239acae6cbced31df39224f0feb774bac5d6f491701e9",
       "source_reward": 1.0,
       "prefix_messages": 26,
@@ -27,7 +27,7 @@
     },
     {
       "task_id": "66",
-      "source_path": "data/simulations/ablation-source-66-seed45-off/results.json",
+      "source_path": "experiments/retail/fault-ablation-sources/task66-seed45-off.json",
       "source_sha256": "be3b92be89e7bb35055704f5609f6ca8bcf412e83a03d14cb84ffb985dd4fb77",
       "source_reward": 1.0,
       "prefix_messages": 25,
@@ -36,7 +36,7 @@
     },
     {
       "task_id": "69",
-      "source_path": "data/simulations/ablation-source-69-seed43-off/results.json",
+      "source_path": "experiments/retail/fault-ablation-sources/task69-seed43-off.json",
       "source_sha256": "1df72ca2269f79338134b4b399ebdcef5008eac001a5b0ace410ca0fea370840",
       "source_reward": 1.0,
       "prefix_messages": 24,
@@ -45,7 +45,7 @@
     },
     {
       "task_id": "76",
-      "source_path": "data/simulations/ablation-source-76-seed43-off/results.json",
+      "source_path": "experiments/retail/fault-ablation-sources/task76-seed43-off.json",
       "source_sha256": "84dd1f8cec4bfecc879da508eb259a52a134255c085e3e417b86050da9aead07",
       "source_reward": 0.0,
       "prefix_messages": 27,
@@ -54,7 +54,7 @@
     },
     {
       "task_id": "88",
-      "source_path": "data/simulations/ablation-source-88-seed45-off/results.json",
+      "source_path": "experiments/retail/fault-ablation-sources/task88-seed45-off.json",
       "source_sha256": "13836f8e5602f9efd4d511a96100a00c9fea0857ace62750573637ad1b5d46cf",
       "source_reward": 1.0,
       "prefix_messages": 24,
@@ -62,6 +62,8 @@
       "injected_order_id": "#W7999678"
     }
   ],
+  "source_path_base": "project",
+  "source_path_note": "Checkpoint source paths are relative to the project root. They were repointed after the runs from the original tau2-bench paths (data/simulations/ablation-source-<task>-seed<seed>-off/results.json) to byte-identical committed copies; source_sha256 values are unchanged. The pre-run manifest is commit 8f4259f. screened_out paths remain the original local paths.",
   "screened_out": [
     {
       "task_id": "59",

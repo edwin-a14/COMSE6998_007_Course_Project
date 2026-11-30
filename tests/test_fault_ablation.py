@@ -45,8 +45,15 @@ class FaultAblationGridTest(unittest.TestCase):
         self.assertEqual(args['--seed'], '44')
         self.assertEqual(args['--audit'], 'general-hybrid')
         self.assertEqual(args['--audit-max-retries'], '0')
-        self.assertEqual(args['--checkpoint'], checkpoint['source_path'])
+        self.assertEqual(args['--checkpoint'], str(Path(checkpoint['source_path'])))
         self.assertEqual(args['--output'], str(path))
+
+    def test_project_based_sources_resolve_against_the_project_root(self):
+        m = manifest(source_path_base='project')
+        checkpoint = {'task_id': '69', 'source_path': 'experiments/retail/sources/task69.json'}
+        self.assertEqual(fa.source_file(m, checkpoint), fa.ROOT / checkpoint['source_path'])
+        cmd = fa.command(m, 43, checkpoint, {'mode': 'shared-off', 'audit_max_retries': 2})
+        self.assertEqual(cmd[cmd.index('--checkpoint') + 1], str(fa.ROOT / checkpoint['source_path']))
 
 
 if __name__ == '__main__':
