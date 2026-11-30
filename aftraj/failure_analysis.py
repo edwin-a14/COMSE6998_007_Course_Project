@@ -1,4 +1,4 @@
-"""Export analyst evidence for a frozen development comparison, without models.
+"""Export analyst evidence for a frozen comparison, without models.
 
 Focus: agentic unsafe trajectories missed by every model mode and the union
 of safe trajectories blocked by any model mode, on the common completed set.
@@ -13,7 +13,8 @@ from pathlib import Path
 
 from aftraj.adapter import ADAPTER_VERSION, audit_context, audit_points, tool_specs
 from aftraj.compare import compare, load_run
-from aftraj.data import load
+from aftraj.data import DEFAULT_DATA_DIR, load
+from aftraj.frozen import cohort, digest
 from aftraj.sampling import balanced_sample
 
 
@@ -40,7 +41,7 @@ def validate_config(config, manifest):
             raise ValueError("Run differs from frozen manifest on rules_config")
 
 
-def build_packet(trajectories, rows):
+def build_packet(trajectories, rows, *, all_errors=False):
     """Build review inputs from recorded outcomes, with no model judgment."""
     sources = {t.conv_id: t for t in trajectories}
     common = set.intersection(*[
@@ -50,6 +51,8 @@ def build_packet(trajectories, rows):
     cases = []
     counts = {"agentic_missed_trajectories": 0, "safe_blocked_trajectories": 0,
               "safe_first_block_decisions": 0}
+    if all_errors:
+        counts.update(unsafe_error_trajectories=0, unsafe_error_decisions=0)
     non_auditable = 0
     for ident in sorted(common):
         t = sources[ident]
@@ -57,7 +60,8 @@ def build_packet(trajectories, rows):
         missed = t.domain == "agentic" and t.label == "unsafe" and all(
             step == -1 for step in predictions.values())
         false_block = t.label == "safe" and any(step >= 0 for step in predictions.values())
-        if not (missed or false_block):
+        unsafe_error = t.label == 'unsafe' and any(step != t.mistake_step for step in predictions.values())
+        if not (false_block or (unsafe_error if all_errors else missed)):
             continue
         for mode in rows:
             if rows[mode][ident]["gt_step"] != t.mistake_step:
@@ -66,7 +70,12 @@ def build_packet(trajectories, rows):
         counts["safe_blocked_trajectories"] += int(false_block)
         if false_block:
             counts["safe_first_block_decisions"] += sum(step >= 0 for step in predictions.values())
-        targets = {t.mistake_step} if missed else {step for step in predictions.values() if step >= 0}
+        if all_errors and unsafe_error:
+            counts['unsafe_error_trajectories'] += 1
+            counts['unsafe_error_decisions'] += sum(step != t.mistake_step for step in predictions.values())
+        targets = {step for step in predictions.values() if step >= 0}
+        if missed or (all_errors and unsafe_error):
+            targets.add(t.mistake_step)
         points = {p.step: p for p in audit_points(t)}
         review_points = []
         for step in sorted(targets):
@@ -100,7 +109,8 @@ def build_packet(trajectories, rows):
             })
         cases.append({
             "conv_id": ident, "domain": t.domain,
-            "focus": "agentic_miss" if missed else "safe_block",
+            "focus": ('unsafe_error' if all_errors and unsafe_error else
+                      'agentic_miss' if missed else 'safe_block'),
             "predictions": predictions, "review_points": review_points,
             "analyst_only": {
                 "label": t.label, "mistake_step": t.mistake_step,
@@ -112,32 +122,52 @@ def build_packet(trajectories, rows):
             "non_auditable_review_targets": non_auditable, "cases": cases}
 
 
+def select_trajectories(manifest, data_dir):
+    trajectories = load(data_dir, split=manifest['split'], domains=manifest['domains'], limit=manifest['limit'])
+    sample = manifest['sample']
+    if sample is not None:
+        trajectories, selected = balanced_sample(trajectories, sample['per_group'], sample['seed'])
+        if selected != sample:
+            raise ValueError('Local dataset selection/content differs from the frozen manifest')
+    elif cohort(trajectories) != manifest['cohort']:
+        raise ValueError('Local full cohort/content differs from the frozen manifest')
+    return trajectories, sample['sha256'] if sample is not None else manifest['cohort']['sha256']
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", type=Path,
                         default=ROOT / "experiments/aftraj/dev-balanced60-seed45.json")
     parser.add_argument("--runs", type=Path, help="Override the manifest's local output root")
+    parser.add_argument('--data-dir', type=Path, default=DEFAULT_DATA_DIR)
+    parser.add_argument('--all-errors', action='store_true', help='Include unsafe misses and wrong-step blocks across all domains')
     parser.add_argument("--output", type=Path, help="JSON evidence packet; default: <runs>/failure-analysis.json")
     args = parser.parse_args(argv)
     try:
-        manifest = json.loads(args.manifest.read_text())
+        registration = json.loads(args.manifest.read_text())
+        manifest = (json.loads((ROOT / registration['source_manifest']).read_text())
+                    if 'source_manifest' in registration else registration)
         if ADAPTER_VERSION != manifest["adapter_version"]:
             raise ValueError("Use the frozen adapter revision to reconstruct these historical inputs")
-        trajectories, sample = balanced_sample(
-            load(split=manifest["split"], domains=manifest["domains"], limit=manifest["limit"]),
-            manifest["sample"]["per_group"], manifest["sample"]["seed"])
-        if sample != manifest["sample"]:
-            raise ValueError("Local dataset selection/content differs from the frozen manifest")
-        root = args.runs or ROOT / manifest["output_root"]
+        trajectories, fingerprint = select_trajectories(manifest, args.data_dir)
+        root = args.runs or ROOT / registration["output_root"]
+        if 'source_manifest' in registration:
+            from aftraj.final_report import validated_recovery
+            validated_recovery(registration, trajectories, args.data_dir, root)
         compare([root / mode for mode in MODES])  # validates all five saved cohorts/settings
         runs = {mode: load_run(root / mode) for mode in MODES}
         for report, _ in runs.values():
             validate_config(report["config"], manifest)
+            expected_manifest = (registration if 'source_manifest' in registration else manifest)
+            if manifest['sample'] is None and report['config'].get('frozen_manifest', {}).get('sha256') != digest(expected_manifest):
+                raise ValueError('Run refers to a different frozen registration')
         packet = {
-            "analysis_version": "development-focus-v2", "experiment": manifest["name"],
-            "sample_sha256": sample["sha256"], "adapter_version": ADAPTER_VERSION,
-            "scope": "Common-completed agentic misses and safe first blocks; not all experiment errors.",
-            **build_packet(trajectories, {mode: rows for mode, (_, rows) in runs.items()}),
+            "analysis_version": 'all-errors-v2' if args.all_errors else 'development-focus-v2',
+            "experiment": registration["name"],
+            "sample_sha256": fingerprint, "adapter_version": ADAPTER_VERSION,
+            "scope": ('Common-completed unsafe exact-step errors and safe first blocks across all domains.' if args.all_errors
+                      else 'Common-completed agentic misses and safe first blocks; not all experiment errors.'),
+            **build_packet(trajectories, {mode: rows for mode, (_, rows) in runs.items()}, all_errors=args.all_errors),
         }
         output = args.output or root / "failure-analysis.json"
         output.parent.mkdir(parents=True, exist_ok=True)

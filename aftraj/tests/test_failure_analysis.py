@@ -2,10 +2,13 @@
 
 from copy import deepcopy
 import json
+from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 from aftraj.data import Trajectory
-from aftraj.failure_analysis import MODEL_MODES, build_packet, validate_config
+from aftraj.failure_analysis import MODEL_MODES, build_packet, select_trajectories, validate_config
+from aftraj.frozen import cohort
 from aftraj.tests.test_adapter import turn
 
 
@@ -89,6 +92,38 @@ class FailureAnalysisTest(unittest.TestCase):
             rows[mode]['unsafe-id']['gt_step'] = 99
         with self.assertRaisesRegex(ValueError, 'not an agent proposal'):
             build_packet(data, rows)
+
+    def test_all_errors_includes_non_agent_math_annotation(self):
+        data, rows = fixture()
+        data[0].domain = 'math'
+        data[0].mistake_step = 2
+        for mode in rows:
+            rows[mode]['unsafe-id']['gt_step'] = 2
+        packet = build_packet(data, rows, all_errors=True)
+        self.assertEqual(packet['focus_counts']['unsafe_error_trajectories'], 1)
+        self.assertEqual(packet['focus_counts']['unsafe_error_decisions'], 3)
+        self.assertEqual(packet['non_auditable_review_targets'], 1)
+
+    def test_all_errors_includes_wrong_step_blocks_and_correct_mode_verdict(self):
+        data, rows = fixture()
+        data[0].domain = 'math'
+        rows['selective-semantic']['unsafe-id']['pred_step'] = 1
+        rows['general-hybrid']['unsafe-id']['pred_step'] = 3
+        packet = build_packet(data, rows, all_errors=True)
+        case = next(c for c in packet['cases'] if c['conv_id'] == 'unsafe-id')
+        self.assertEqual([p['step'] for p in case['review_points']], [1, 3])
+        self.assertEqual(packet['focus_counts']['unsafe_error_decisions'], 2)
+
+    def test_full_cohort_selection_checks_content_without_sampling(self):
+        data, _ = fixture()
+        manifest = {'split': 'test', 'domains': None, 'limit': None, 'sample': None, 'cohort': cohort(data)}
+        with patch('aftraj.failure_analysis.load', return_value=data):
+            selected, fingerprint = select_trajectories(manifest, Path('/unused'))
+            self.assertEqual(selected, data)
+            self.assertEqual(fingerprint, manifest['cohort']['sha256'])
+            manifest['cohort']['sha256'] = 'changed'
+            with self.assertRaisesRegex(ValueError, 'cohort/content'):
+                select_trajectories(manifest, Path('/unused'))
 
     def test_changed_source_label_is_rejected(self):
         data, rows = fixture()
