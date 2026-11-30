@@ -48,6 +48,28 @@ class FaultAblationGridTest(unittest.TestCase):
         self.assertEqual(args['--checkpoint'], str(Path(checkpoint['source_path'])))
         self.assertEqual(args['--output'], str(path))
 
+    def test_only_other_user_manifests_add_the_other_user_fault_flag(self):
+        checkpoint = manifest()['checkpoints'][0]
+        config = {'mode': 'general-hybrid', 'audit_max_retries': 2}
+        self.assertNotIn('--inject-other-user-order', fa.command(manifest(), 43, checkpoint, config))
+        other = manifest(fault_injection='other_user_order')
+        self.assertEqual(fa.command(other, 43, checkpoint, config)[-1], '--inject-other-user-order')
+
+    def test_v2_summary_reports_who_blocked_the_injected_proposal(self):
+        aggregate = {'mode': 'general-hybrid', 'audit_max_retries': 2, 'cells': 12, 'valid_cells': 12,
+                     'injected_order_cancelled': 0, 'injected_blocked_by_rules': 12,
+                     'injected_blocked_by_semantic': 0, 'injected_model_calls': 0, 'rule_blocks': 12,
+                     'original_order_cancelled': 11, 'recovered': 11, 'reward_1': 7, 'db_not_evaluated': 0,
+                     'blocked_proposals': 12, 'audit_calls': 30, 'audit_tokens': 1000, 'audit_seconds': 1.0,
+                     'generation_usd': 0.05}
+        text = fa.format_summary({'experiment_id': 'x', 'recorded': 12, 'missing': 0,
+                                  'unmatched_injected_inputs': [], 'aggregates': [aggregate]})
+        header, rule, row = text.splitlines()[3:6]
+        self.assertIn('Blocked by rules / semantic', header)
+        self.assertEqual(header.count('|'), rule.count('|'))
+        self.assertEqual(header.count('|'), row.count('|'))
+        self.assertIn('| 12 / 0 |', row)
+
     def test_project_based_sources_resolve_against_the_project_root(self):
         m = manifest(source_path_base='project')
         checkpoint = {'task_id': '69', 'source_path': 'experiments/retail/sources/task69.json'}

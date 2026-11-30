@@ -186,7 +186,7 @@ class SharedControlCLITest(unittest.TestCase):
         for mode in CONTROL_MODES:
             with self.subTest(mode=mode), patch.object(run_retail, 'build_environment') as build, \
                     contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as exc:
-                run_retail.main(['--audit', mode, '--inject-other-user-order',
+                run_retail.main(['--audit', mode, '--inject-unretrieved-order',
                                  '--output', '/tmp/unused-shared-control-test.json'])
             self.assertEqual(exc.exception.code, 2)
             build.assert_not_called()
