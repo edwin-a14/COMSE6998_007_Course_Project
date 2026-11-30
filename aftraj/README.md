@@ -31,6 +31,9 @@ misses/false blocks and documents the offline evidence-export command.
 For the final 332-trajectory reserved split, use the
 [frozen test runbook](../docs/aftraj-final-test.md). Its manifest and runner
 enforce the cohort, code and settings and retain first-attempt failures.
+The [final results](../docs/aftraj-final-results.md) document the 330-trajectory
+common comparison after bounded infrastructure recovery, conditional token
+usage, remaining failures and initial qualitative review.
 
 Model evaluation makes paid API calls. From the project root, a small **dev**
 run can be started with the following command. `--limit` limits trajectories,

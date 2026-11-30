@@ -175,7 +175,8 @@ requests/tokens. Both visited all 2,509 proposals. Exact-F1, recall, StepAcc
 and FAR are all zero; ASS is undefined because neither mode detected an
 unsafe trajectory. The rules therefore provide no detection signal on this
 cohort under the current generic configuration. A usable matched semantic
-comparison is pending resolution of the provider failures above.
+comparison is now available after separately registered infrastructure recovery;
+see [the final results](aftraj-final-results.md).
 
 The primary quality comparison uses only trajectories completed in every
 mode. Always report the original 332 cohort, each mode's failed count, the
@@ -190,7 +191,8 @@ failure-analysis exporter, preserving original labels and outputs. Describe
 missing evidence and annotation ambiguity as limitations. Do not tune the
 prompt, routing or adapter on these test outcomes. Then add the final results,
 domain breakdowns and limitations to the report/presentation and prepare a PR.
-The usable model comparison and that analysis remain pending.
+The usable model comparison, full error census and initial illustrative
+analysis are now recorded in [the final results](aftraj-final-results.md).
 
 The frozen hashes intentionally reject changes to evaluation implementation.
 Documentation and test-only edits do not affect those hashes. A necessary

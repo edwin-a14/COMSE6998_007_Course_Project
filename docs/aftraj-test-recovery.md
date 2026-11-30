@@ -1,5 +1,9 @@
 # Bounded infrastructure recovery of the reserved-test attempt
 
+Status: all 567 additional attempts have completed. The matched comparison
+contains 330 trajectories, with two truncated responses retained as failures.
+See [the final results and initial failure analysis](aftraj-final-results.md).
+
 The original [332-trajectory attempt](aftraj-final-test.md) was compromised by
 provider errors. A subsequent synthetic access check returned allow using
 792 input and 76 output tokens in 3.83 seconds. That establishes current access
@@ -109,5 +113,6 @@ within that trajectory; these may vary at temperature zero. Reusing successful
 first attempts and repeating backend-failed attempts must therefore be disclosed.
 There is no selection by correctness and no retuning on these test outcomes.
 
-After completion, perform the final failure analysis and add the results and
-limitations to the report/presentation before marking the PR ready.
+The validated results, complete error census and seven illustrative reviews
+are now recorded. Add their findings and limitations to the final
+report/presentation; broader manual review is separate from this initial analysis.
