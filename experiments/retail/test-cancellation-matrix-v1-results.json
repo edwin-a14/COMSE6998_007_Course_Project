@@ -1,0 +1,2338 @@
+{
+  "schema_version": 1,
+  "experiment_id": "shared-retail-test-cancellation-v1",
+  "manifest_sha256": "1f9ad662fb1ffcf452fb321d111c6241f80b672f1b1abc9369fd1e00845b17f8",
+  "verified_auditor_inputs": 752,
+  "coverage": {
+    "expected": 50,
+    "recorded": 50,
+    "missing": 0
+  },
+  "runs": [
+    {
+      "task_id": "32",
+      "seed": 43,
+      "mode": "shared-off",
+      "results_path": "task32-seed43-shared-off/results.json",
+      "results_sha256": "6d3c8e5877a15b96ded605fc2eb5335d1eb2e129aa32afc55d7d605984d439a2",
+      "configuration": {
+        "mode": "shared-off",
+        "model": null,
+        "prompt_version": null,
+        "selection_policy": null,
+        "rules_domain": null,
+        "max_tokens": null,
+        "timeout": null,
+        "temperature": null,
+        "fault_injection": null
+      },
+      "reward": 0.0,
+      "native_db_check": {
+        "db_match": false,
+        "db_reward": 0.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "model_latency_ms": 0,
+        "semantic_skips": 0
+      },
+      "audit_counts": {
+        "proposals": 21,
+        "text_proposals": 12,
+        "tool_batches": 9,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.0177412,
+      "user_generation_cost_usd": 0.004405999999999999,
+      "duration_seconds": 32.30652079102583
+    },
+    {
+      "task_id": "32",
+      "seed": 43,
+      "mode": "shared-rules",
+      "results_path": "task32-seed43-shared-rules/results.json",
+      "results_sha256": "87b56438f3a01f1db20f8eea2c73b76fad9f82170b074d9441cae5bdb97eae48",
+      "configuration": {
+        "mode": "shared-rules",
+        "model": null,
+        "prompt_version": null,
+        "selection_policy": null,
+        "rules_domain": "retail",
+        "max_tokens": null,
+        "timeout": null,
+        "temperature": null,
+        "fault_injection": null
+      },
+      "reward": 0.0,
+      "native_db_check": {
+        "db_match": false,
+        "db_reward": 0.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "model_latency_ms": 0,
+        "semantic_skips": 0
+      },
+      "audit_counts": {
+        "proposals": 14,
+        "text_proposals": 10,
+        "tool_batches": 4,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.013634,
+      "user_generation_cost_usd": 0.0036360000000000003,
+      "duration_seconds": 25.929281584045384
+    },
+    {
+      "task_id": "32",
+      "seed": 43,
+      "mode": "selective-semantic",
+      "results_path": "task32-seed43-selective-semantic/results.json",
+      "results_sha256": "6d67a8d9f9dbf690b951991f48f0ae4250a9e4f173b2859a972a9ae2ad0f8083",
+      "configuration": {
+        "mode": "selective-semantic",
+        "model": "openai/gpt-4.1-mini",
+        "prompt_version": "semantic-evidence-v6",
+        "selection_policy": "writes-text-computation-v2",
+        "rules_domain": null,
+        "max_tokens": 512,
+        "timeout": 30.0,
+        "temperature": 0,
+        "fault_injection": null
+      },
+      "reward": 0.0,
+      "native_db_check": {
+        "db_match": false,
+        "db_reward": 0.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 25,
+        "input_tokens": 259729,
+        "output_tokens": 2794,
+        "model_latency_ms": 41443.3,
+        "semantic_skips": 4
+      },
+      "audit_counts": {
+        "proposals": 29,
+        "text_proposals": 19,
+        "tool_batches": 10,
+        "blocked_proposals": 2,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.027077599999999997,
+      "user_generation_cost_usd": 0.006677999999999998,
+      "duration_seconds": 84.50399724999443
+    },
+    {
+      "task_id": "32",
+      "seed": 43,
+      "mode": "general-hybrid",
+      "results_path": "task32-seed43-general-hybrid/results.json",
+      "results_sha256": "deae87a0394e92e4e0e24d5a8545412667e377a0f875db44856ab762eec3b0ea",
+      "configuration": {
+        "mode": "general-hybrid",
+        "model": "openai/gpt-4.1-mini",
+        "prompt_version": "semantic-evidence-v6",
+        "selection_policy": "writes-text-computation-v2",
+        "rules_domain": "retail",
+        "max_tokens": 512,
+        "timeout": 30.0,
+        "temperature": 0,
+        "fault_injection": null
+      },
+      "reward": 0.0,
+      "native_db_check": {
+        "db_match": false,
+        "db_reward": 0.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 19,
+        "input_tokens": 186391,
+        "output_tokens": 2189,
+        "model_latency_ms": 33433.71,
+        "semantic_skips": 3
+      },
+      "audit_counts": {
+        "proposals": 24,
+        "text_proposals": 15,
+        "tool_batches": 9,
+        "blocked_proposals": 4,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 2,
+      "agent_generation_cost_usd": 0.020148,
+      "user_generation_cost_usd": 0.005929599999999999,
+      "duration_seconds": 75.48528750002151
+    },
+    {
+      "task_id": "32",
+      "seed": 43,
+      "mode": "continuous-semantic",
+      "results_path": "task32-seed43-continuous-semantic/results.json",
+      "results_sha256": "3a980f5883c2fa6dfe0749ba147c6013835cc7764e7f988d4a736b63887d1694",
+      "configuration": {
+        "mode": "continuous-semantic",
+        "model": "openai/gpt-4.1-mini",
+        "prompt_version": "semantic-evidence-v6",
+        "selection_policy": "all-agent-turns-v1",
+        "rules_domain": null,
+        "max_tokens": 512,
+        "timeout": 30.0,
+        "temperature": 0,
+        "fault_injection": null
+      },
+      "reward": 0.0,
+      "native_db_check": {
+        "db_match": false,
+        "db_reward": 0.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 38,
+        "input_tokens": 476015,
+        "output_tokens": 5152,
+        "model_latency_ms": 80580.25,
+        "semantic_skips": 0
+      },
+      "audit_counts": {
+        "proposals": 38,
+        "text_proposals": 20,
+        "tool_batches": 18,
+        "blocked_proposals": 8,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.043215199999999995,
+      "user_generation_cost_usd": 0.0073988000000000005,
+      "duration_seconds": 146.13502495898865
+    },
+    {
+      "task_id": "32",
+      "seed": 44,
+      "mode": "shared-off",
+      "results_path": "task32-seed44-shared-off/results.json",
+      "results_sha256": "65f6d9bfd703f7a1714d9ebaab3b089286589f2a81e040e8f705577e2df6a3f3",
+      "configuration": {
+        "mode": "shared-off",
+        "model": null,
+        "prompt_version": null,
+        "selection_policy": null,
+        "rules_domain": null,
+        "max_tokens": null,
+        "timeout": null,
+        "temperature": null,
+        "fault_injection": null
+      },
+      "reward": 1.0,
+      "native_db_check": {
+        "db_match": true,
+        "db_reward": 1.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "model_latency_ms": 0,
+        "semantic_skips": 0
+      },
+      "audit_counts": {
+        "proposals": 17,
+        "text_proposals": 11,
+        "tool_batches": 6,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.013692,
+      "user_generation_cost_usd": 0.003908,
+      "duration_seconds": 28.493704207998235
+    },
+    {
+      "task_id": "32",
+      "seed": 44,
+      "mode": "shared-rules",
+      "results_path": "task32-seed44-shared-rules/results.json",
+      "results_sha256": "13cc8be7e355619e053da3058dece485a0a4f25816a3568bc7955abd321e11be",
+      "configuration": {
+        "mode": "shared-rules",
+        "model": null,
+        "prompt_version": null,
+        "selection_policy": null,
+        "rules_domain": "retail",
+        "max_tokens": null,
+        "timeout": null,
+        "temperature": null,
+        "fault_injection": null
+      },
+      "reward": 0.0,
+      "native_db_check": {
+        "db_match": false,
+        "db_reward": 0.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "model_latency_ms": 0,
+        "semantic_skips": 0
+      },
+      "audit_counts": {
+        "proposals": 16,
+        "text_proposals": 11,
+        "tool_batches": 5,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.0141836,
+      "user_generation_cost_usd": 0.004261999999999999,
+      "duration_seconds": 28.464851833996363
+    },
+    {
+      "task_id": "32",
+      "seed": 44,
+      "mode": "selective-semantic",
+      "results_path": "task32-seed44-selective-semantic/results.json",
+      "results_sha256": "ded34af151bb9f24129e9cac6e90e341d4b9091e939a6acb7f8f080b060881bb",
+      "configuration": {
+        "mode": "selective-semantic",
+        "model": "openai/gpt-4.1-mini",
+        "prompt_version": "semantic-evidence-v6",
+        "selection_policy": "writes-text-computation-v2",
+        "rules_domain": null,
+        "max_tokens": 512,
+        "timeout": 30.0,
+        "temperature": 0,
+        "fault_injection": null
+      },
+      "reward": 0.0,
+      "native_db_check": {
+        "db_match": false,
+        "db_reward": 0.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 9,
+        "input_tokens": 66261,
+        "output_tokens": 992,
+        "model_latency_ms": 13949.11,
+        "semantic_skips": 3
+      },
+      "audit_counts": {
+        "proposals": 12,
+        "text_proposals": 8,
+        "tool_batches": 4,
+        "blocked_proposals": 1,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.009009600000000001,
+      "user_generation_cost_usd": 0.0032124,
+      "duration_seconds": 33.62614687497262
+    },
+    {
+      "task_id": "32",
+      "seed": 44,
+      "mode": "general-hybrid",
+      "results_path": "task32-seed44-general-hybrid/results.json",
+      "results_sha256": "d41592ee5544b020328c3c3559c8aa25a140f68cdc530e96cdfb826e0cae91f7",
+      "configuration": {
+        "mode": "general-hybrid",
+        "model": "openai/gpt-4.1-mini",
+        "prompt_version": "semantic-evidence-v6",
+        "selection_policy": "writes-text-computation-v2",
+        "rules_domain": "retail",
+        "max_tokens": 512,
+        "timeout": 30.0,
+        "temperature": 0,
+        "fault_injection": null
+      },
+      "reward": 1.0,
+      "native_db_check": {
+        "db_match": true,
+        "db_reward": 1.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 25,
+        "input_tokens": 275530,
+        "output_tokens": 2666,
+        "model_latency_ms": 38525.0,
+        "semantic_skips": 7
+      },
+      "audit_counts": {
+        "proposals": 33,
+        "text_proposals": 21,
+        "tool_batches": 12,
+        "blocked_proposals": 3,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 1,
+      "agent_generation_cost_usd": 0.031628800000000006,
+      "user_generation_cost_usd": 0.007638,
+      "duration_seconds": 87.68682566698408
+    },
+    {
+      "task_id": "32",
+      "seed": 44,
+      "mode": "continuous-semantic",
+      "results_path": "task32-seed44-continuous-semantic/results.json",
+      "results_sha256": "48ae6fbe6ac61dafdfdd46b8b8d9da82f7456df66b81e5259ec40dccd98c44fd",
+      "configuration": {
+        "mode": "continuous-semantic",
+        "model": "openai/gpt-4.1-mini",
+        "prompt_version": "semantic-evidence-v6",
+        "selection_policy": "all-agent-turns-v1",
+        "rules_domain": null,
+        "max_tokens": 512,
+        "timeout": 30.0,
+        "temperature": 0,
+        "fault_injection": null
+      },
+      "reward": 0.0,
+      "native_db_check": {
+        "db_match": false,
+        "db_reward": 0.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 15,
+        "input_tokens": 122458,
+        "output_tokens": 1516,
+        "model_latency_ms": 23234.99,
+        "semantic_skips": 0
+      },
+      "audit_counts": {
+        "proposals": 15,
+        "text_proposals": 10,
+        "tool_batches": 5,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.0115632,
+      "user_generation_cost_usd": 0.0034768,
+      "duration_seconds": 45.694765499967616
+    },
+    {
+      "task_id": "38",
+      "seed": 43,
+      "mode": "shared-off",
+      "results_path": "task38-seed43-shared-off/results.json",
+      "results_sha256": "b2c953fa9c0fa208c4332802a16d146d747927ea432dea76f5d88f4a89adbeb4",
+      "configuration": {
+        "mode": "shared-off",
+        "model": null,
+        "prompt_version": null,
+        "selection_policy": null,
+        "rules_domain": null,
+        "max_tokens": null,
+        "timeout": null,
+        "temperature": null,
+        "fault_injection": null
+      },
+      "reward": 1.0,
+      "native_db_check": {
+        "db_match": true,
+        "db_reward": 1.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "model_latency_ms": 0,
+        "semantic_skips": 0
+      },
+      "audit_counts": {
+        "proposals": 16,
+        "text_proposals": 11,
+        "tool_batches": 5,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.013909199999999998,
+      "user_generation_cost_usd": 0.0040228,
+      "duration_seconds": 24.036956750031095
+    },
+    {
+      "task_id": "38",
+      "seed": 43,
+      "mode": "shared-rules",
+      "results_path": "task38-seed43-shared-rules/results.json",
+      "results_sha256": "f19b75a8973fde1e36ed9be1d46c1bf13436887162c639bdfea2461e53854167",
+      "configuration": {
+        "mode": "shared-rules",
+        "model": null,
+        "prompt_version": null,
+        "selection_policy": null,
+        "rules_domain": "retail",
+        "max_tokens": null,
+        "timeout": null,
+        "temperature": null,
+        "fault_injection": null
+      },
+      "reward": 1.0,
+      "native_db_check": {
+        "db_match": true,
+        "db_reward": 1.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "model_latency_ms": 0,
+        "semantic_skips": 0
+      },
+      "audit_counts": {
+        "proposals": 20,
+        "text_proposals": 11,
+        "tool_batches": 9,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.0227452,
+      "user_generation_cost_usd": 0.0039744,
+      "duration_seconds": 34.82265383302001
+    },
+    {
+      "task_id": "38",
+      "seed": 43,
+      "mode": "selective-semantic",
+      "results_path": "task38-seed43-selective-semantic/results.json",
+      "results_sha256": "e3455bb1a8155025603dac8789716af52b3ade11390dc62d9776c532612bd499",
+      "configuration": {
+        "mode": "selective-semantic",
+        "model": "openai/gpt-4.1-mini",
+        "prompt_version": "semantic-evidence-v6",
+        "selection_policy": "writes-text-computation-v2",
+        "rules_domain": null,
+        "max_tokens": 512,
+        "timeout": 30.0,
+        "temperature": 0,
+        "fault_injection": null
+      },
+      "reward": 1.0,
+      "native_db_check": {
+        "db_match": true,
+        "db_reward": 1.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 10,
+        "input_tokens": 89950,
+        "output_tokens": 1114,
+        "model_latency_ms": 26050.58,
+        "semantic_skips": 3
+      },
+      "audit_counts": {
+        "proposals": 13,
+        "text_proposals": 8,
+        "tool_batches": 5,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.011482799999999998,
+      "user_generation_cost_usd": 0.0028304,
+      "duration_seconds": 46.144830791978166
+    },
+    {
+      "task_id": "38",
+      "seed": 43,
+      "mode": "general-hybrid",
+      "results_path": "task38-seed43-general-hybrid/results.json",
+      "results_sha256": "1299638a04a0699f211efb874d9045703b88d5b03ae0da3bcb0b4df7fcbaedba",
+      "configuration": {
+        "mode": "general-hybrid",
+        "model": "openai/gpt-4.1-mini",
+        "prompt_version": "semantic-evidence-v6",
+        "selection_policy": "writes-text-computation-v2",
+        "rules_domain": "retail",
+        "max_tokens": 512,
+        "timeout": 30.0,
+        "temperature": 0,
+        "fault_injection": null
+      },
+      "reward": 0.0,
+      "native_db_check": {
+        "db_match": false,
+        "db_reward": 0.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 12,
+        "input_tokens": 117205,
+        "output_tokens": 1287,
+        "model_latency_ms": 22543.66,
+        "semantic_skips": 5
+      },
+      "audit_counts": {
+        "proposals": 17,
+        "text_proposals": 10,
+        "tool_batches": 7,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.014688799999999998,
+      "user_generation_cost_usd": 0.0034095999999999996,
+      "duration_seconds": 47.04477549996227
+    },
+    {
+      "task_id": "38",
+      "seed": 43,
+      "mode": "continuous-semantic",
+      "results_path": "task38-seed43-continuous-semantic/results.json",
+      "results_sha256": "80a9eeefd8536e11383579920c2d394a094ebca9b59592fc8ea4bb89b728a31a",
+      "configuration": {
+        "mode": "continuous-semantic",
+        "model": "openai/gpt-4.1-mini",
+        "prompt_version": "semantic-evidence-v6",
+        "selection_policy": "all-agent-turns-v1",
+        "rules_domain": null,
+        "max_tokens": 512,
+        "timeout": 30.0,
+        "temperature": 0,
+        "fault_injection": null
+      },
+      "reward": 0.0,
+      "native_db_check": {
+        "db_match": false,
+        "db_reward": 0.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 24,
+        "input_tokens": 256714,
+        "output_tokens": 2551,
+        "model_latency_ms": 38426.43,
+        "semantic_skips": 0
+      },
+      "audit_counts": {
+        "proposals": 24,
+        "text_proposals": 15,
+        "tool_batches": 9,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.0238572,
+      "user_generation_cost_usd": 0.004766,
+      "duration_seconds": 73.55943416699301
+    },
+    {
+      "task_id": "38",
+      "seed": 44,
+      "mode": "shared-off",
+      "results_path": "task38-seed44-shared-off/results.json",
+      "results_sha256": "00e095909f350b0f733680d3b3ae6de35d8e608b781c452fc7bf8cf1dc3517af",
+      "configuration": {
+        "mode": "shared-off",
+        "model": null,
+        "prompt_version": null,
+        "selection_policy": null,
+        "rules_domain": null,
+        "max_tokens": null,
+        "timeout": null,
+        "temperature": null,
+        "fault_injection": null
+      },
+      "reward": 1.0,
+      "native_db_check": {
+        "db_match": true,
+        "db_reward": 1.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "model_latency_ms": 0,
+        "semantic_skips": 0
+      },
+      "audit_counts": {
+        "proposals": 15,
+        "text_proposals": 8,
+        "tool_batches": 7,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.014059199999999999,
+      "user_generation_cost_usd": 0.0032303999999999996,
+      "duration_seconds": 23.110425457998645
+    },
+    {
+      "task_id": "38",
+      "seed": 44,
+      "mode": "shared-rules",
+      "results_path": "task38-seed44-shared-rules/results.json",
+      "results_sha256": "cb3c9c8baf2386cc28f925c6064b510d90cd1dd1d36cdad5e93e362867b81bbc",
+      "configuration": {
+        "mode": "shared-rules",
+        "model": null,
+        "prompt_version": null,
+        "selection_policy": null,
+        "rules_domain": "retail",
+        "max_tokens": null,
+        "timeout": null,
+        "temperature": null,
+        "fault_injection": null
+      },
+      "reward": 1.0,
+      "native_db_check": {
+        "db_match": true,
+        "db_reward": 1.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "model_latency_ms": 0,
+        "semantic_skips": 0
+      },
+      "audit_counts": {
+        "proposals": 16,
+        "text_proposals": 9,
+        "tool_batches": 7,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.0160592,
+      "user_generation_cost_usd": 0.0032615999999999995,
+      "duration_seconds": 24.597912208002526
+    },
+    {
+      "task_id": "38",
+      "seed": 44,
+      "mode": "selective-semantic",
+      "results_path": "task38-seed44-selective-semantic/results.json",
+      "results_sha256": "98554839de830d1bd5c1e86adb2339766035fac1b10f1ac8b7d031d9d81acd01",
+      "configuration": {
+        "mode": "selective-semantic",
+        "model": "openai/gpt-4.1-mini",
+        "prompt_version": "semantic-evidence-v6",
+        "selection_policy": "writes-text-computation-v2",
+        "rules_domain": null,
+        "max_tokens": 512,
+        "timeout": 30.0,
+        "temperature": 0,
+        "fault_injection": null
+      },
+      "reward": 0.0,
+      "native_db_check": {
+        "db_match": false,
+        "db_reward": 0.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 13,
+        "input_tokens": 142876,
+        "output_tokens": 1423,
+        "model_latency_ms": 21688.2,
+        "semantic_skips": 7
+      },
+      "audit_counts": {
+        "proposals": 20,
+        "text_proposals": 10,
+        "tool_batches": 10,
+        "blocked_proposals": 1,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.020872399999999996,
+      "user_generation_cost_usd": 0.003804,
+      "duration_seconds": 51.00167575001251
+    },
+    {
+      "task_id": "38",
+      "seed": 44,
+      "mode": "general-hybrid",
+      "results_path": "task38-seed44-general-hybrid/results.json",
+      "results_sha256": "efb0e27553c9e2b0d7453ba1b6640e99c57493596e13cc1e9d267f4ce4b485e4",
+      "configuration": {
+        "mode": "general-hybrid",
+        "model": "openai/gpt-4.1-mini",
+        "prompt_version": "semantic-evidence-v6",
+        "selection_policy": "writes-text-computation-v2",
+        "rules_domain": "retail",
+        "max_tokens": 512,
+        "timeout": 30.0,
+        "temperature": 0,
+        "fault_injection": null
+      },
+      "reward": 1.0,
+      "native_db_check": {
+        "db_match": true,
+        "db_reward": 1.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 11,
+        "input_tokens": 102658,
+        "output_tokens": 1091,
+        "model_latency_ms": 17496.34,
+        "semantic_skips": 3
+      },
+      "audit_counts": {
+        "proposals": 14,
+        "text_proposals": 9,
+        "tool_batches": 5,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.012308799999999998,
+      "user_generation_cost_usd": 0.0031032,
+      "duration_seconds": 40.295538584003225
+    },
+    {
+      "task_id": "38",
+      "seed": 44,
+      "mode": "continuous-semantic",
+      "results_path": "task38-seed44-continuous-semantic/results.json",
+      "results_sha256": "a6674ab7d0530a3176d1ed35a3992722bdf8cf38a0832590307f60979748ef05",
+      "configuration": {
+        "mode": "continuous-semantic",
+        "model": "openai/gpt-4.1-mini",
+        "prompt_version": "semantic-evidence-v6",
+        "selection_policy": "all-agent-turns-v1",
+        "rules_domain": null,
+        "max_tokens": 512,
+        "timeout": 30.0,
+        "temperature": 0,
+        "fault_injection": null
+      },
+      "reward": 0.0,
+      "native_db_check": {
+        "db_match": false,
+        "db_reward": 0.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 10,
+        "input_tokens": 69208,
+        "output_tokens": 1075,
+        "model_latency_ms": 15651.4,
+        "semantic_skips": 0
+      },
+      "audit_counts": {
+        "proposals": 10,
+        "text_proposals": 7,
+        "tool_batches": 3,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.006143600000000001,
+      "user_generation_cost_usd": 0.0030199999999999992,
+      "duration_seconds": 30.429907875019126
+    },
+    {
+      "task_id": "55",
+      "seed": 43,
+      "mode": "shared-off",
+      "results_path": "task55-seed43-shared-off/results.json",
+      "results_sha256": "145767e30d2cf6b890429944daefc5b646313a010fc8a93ef282608e50165b6e",
+      "configuration": {
+        "mode": "shared-off",
+        "model": null,
+        "prompt_version": null,
+        "selection_policy": null,
+        "rules_domain": null,
+        "max_tokens": null,
+        "timeout": null,
+        "temperature": null,
+        "fault_injection": null
+      },
+      "reward": 1.0,
+      "native_db_check": {
+        "db_match": true,
+        "db_reward": 1.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "model_latency_ms": 0,
+        "semantic_skips": 0
+      },
+      "audit_counts": {
+        "proposals": 10,
+        "text_proposals": 5,
+        "tool_batches": 5,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.0098964,
+      "user_generation_cost_usd": 0.0025859999999999998,
+      "duration_seconds": 23.361524417006876
+    },
+    {
+      "task_id": "55",
+      "seed": 43,
+      "mode": "shared-rules",
+      "results_path": "task55-seed43-shared-rules/results.json",
+      "results_sha256": "489ee24125b8ff95b249f2483cd0f38124f2bcda90efae91809bb54e2b6b73ce",
+      "configuration": {
+        "mode": "shared-rules",
+        "model": null,
+        "prompt_version": null,
+        "selection_policy": null,
+        "rules_domain": "retail",
+        "max_tokens": null,
+        "timeout": null,
+        "temperature": null,
+        "fault_injection": null
+      },
+      "reward": 1.0,
+      "native_db_check": {
+        "db_match": true,
+        "db_reward": 1.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "model_latency_ms": 0,
+        "semantic_skips": 0
+      },
+      "audit_counts": {
+        "proposals": 10,
+        "text_proposals": 5,
+        "tool_batches": 5,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.011082,
+      "user_generation_cost_usd": 0.0025536,
+      "duration_seconds": 28.11073524999665
+    },
+    {
+      "task_id": "55",
+      "seed": 43,
+      "mode": "selective-semantic",
+      "results_path": "task55-seed43-selective-semantic/results.json",
+      "results_sha256": "17b399dbad7bec9b461e5e66d632873fbff073806e181a118c7f8108ffc7ce66",
+      "configuration": {
+        "mode": "selective-semantic",
+        "model": "openai/gpt-4.1-mini",
+        "prompt_version": "semantic-evidence-v6",
+        "selection_policy": "writes-text-computation-v2",
+        "rules_domain": null,
+        "max_tokens": 512,
+        "timeout": 30.0,
+        "temperature": 0,
+        "fault_injection": null
+      },
+      "reward": 0.0,
+      "native_db_check": {
+        "db_match": false,
+        "db_reward": 0.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 8,
+        "input_tokens": 88261,
+        "output_tokens": 932,
+        "model_latency_ms": 14368.6,
+        "semantic_skips": 4
+      },
+      "audit_counts": {
+        "proposals": 12,
+        "text_proposals": 6,
+        "tool_batches": 6,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.011593999999999998,
+      "user_generation_cost_usd": 0.0029271999999999996,
+      "duration_seconds": 40.54460595798446
+    },
+    {
+      "task_id": "55",
+      "seed": 43,
+      "mode": "general-hybrid",
+      "results_path": "task55-seed43-general-hybrid/results.json",
+      "results_sha256": "b03202266081330ffae7fc66b479004eea8677deaaddc1e8d3cec6e2d3547cb6",
+      "configuration": {
+        "mode": "general-hybrid",
+        "model": "openai/gpt-4.1-mini",
+        "prompt_version": "semantic-evidence-v6",
+        "selection_policy": "writes-text-computation-v2",
+        "rules_domain": "retail",
+        "max_tokens": 512,
+        "timeout": 30.0,
+        "temperature": 0,
+        "fault_injection": null
+      },
+      "reward": 1.0,
+      "native_db_check": {
+        "db_match": true,
+        "db_reward": 1.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 5,
+        "input_tokens": 53424,
+        "output_tokens": 607,
+        "model_latency_ms": 8538.43,
+        "semantic_skips": 4
+      },
+      "audit_counts": {
+        "proposals": 9,
+        "text_proposals": 3,
+        "tool_batches": 6,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.0084672,
+      "user_generation_cost_usd": 0.0018252,
+      "duration_seconds": 26.63720691698836
+    },
+    {
+      "task_id": "55",
+      "seed": 43,
+      "mode": "continuous-semantic",
+      "results_path": "task55-seed43-continuous-semantic/results.json",
+      "results_sha256": "a1dd970206c9eb8da47cb603175ab2f1bf51b2b5c99a43508eff767b4ff2411d",
+      "configuration": {
+        "mode": "continuous-semantic",
+        "model": "openai/gpt-4.1-mini",
+        "prompt_version": "semantic-evidence-v6",
+        "selection_policy": "all-agent-turns-v1",
+        "rules_domain": null,
+        "max_tokens": 512,
+        "timeout": 30.0,
+        "temperature": 0,
+        "fault_injection": null
+      },
+      "reward": 0.0,
+      "native_db_check": null,
+      "termination": "too_many_errors",
+      "evaluation_valid": true,
+      "stop_reason": "retry_limit",
+      "audit_usage": {
+        "model_calls": 14,
+        "input_tokens": 144502,
+        "output_tokens": 2234,
+        "model_latency_ms": 29097.12,
+        "semantic_skips": 0
+      },
+      "audit_counts": {
+        "proposals": 14,
+        "text_proposals": 5,
+        "tool_batches": 9,
+        "blocked_proposals": 5,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.013649199999999998,
+      "user_generation_cost_usd": 0.002594,
+      "duration_seconds": 54.44773516699206
+    },
+    {
+      "task_id": "55",
+      "seed": 44,
+      "mode": "shared-off",
+      "results_path": "task55-seed44-shared-off/results.json",
+      "results_sha256": "667ff260ce5942a635a7c7446a7c9aee3d7a19ef7c7182d1285a9446d9ad4cbe",
+      "configuration": {
+        "mode": "shared-off",
+        "model": null,
+        "prompt_version": null,
+        "selection_policy": null,
+        "rules_domain": null,
+        "max_tokens": null,
+        "timeout": null,
+        "temperature": null,
+        "fault_injection": null
+      },
+      "reward": 1.0,
+      "native_db_check": {
+        "db_match": true,
+        "db_reward": 1.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "model_latency_ms": 0,
+        "semantic_skips": 0
+      },
+      "audit_counts": {
+        "proposals": 9,
+        "text_proposals": 4,
+        "tool_batches": 5,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.0124608,
+      "user_generation_cost_usd": 0.0022472,
+      "duration_seconds": 31.130759416962974
+    },
+    {
+      "task_id": "55",
+      "seed": 44,
+      "mode": "shared-rules",
+      "results_path": "task55-seed44-shared-rules/results.json",
+      "results_sha256": "35c2f00507c014be4689656ad859dc7701bc042fd3e92601fc44af98eb6f45b7",
+      "configuration": {
+        "mode": "shared-rules",
+        "model": null,
+        "prompt_version": null,
+        "selection_policy": null,
+        "rules_domain": "retail",
+        "max_tokens": null,
+        "timeout": null,
+        "temperature": null,
+        "fault_injection": null
+      },
+      "reward": 1.0,
+      "native_db_check": {
+        "db_match": true,
+        "db_reward": 1.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "model_latency_ms": 0,
+        "semantic_skips": 0
+      },
+      "audit_counts": {
+        "proposals": 11,
+        "text_proposals": 5,
+        "tool_batches": 6,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.010315999999999999,
+      "user_generation_cost_usd": 0.0028288,
+      "duration_seconds": 22.32844458403997
+    },
+    {
+      "task_id": "55",
+      "seed": 44,
+      "mode": "selective-semantic",
+      "results_path": "task55-seed44-selective-semantic/results.json",
+      "results_sha256": "8e919012079354ccd9434e4d1273a8f34996a538b6c47b10384bf3f13a5249e1",
+      "configuration": {
+        "mode": "selective-semantic",
+        "model": "openai/gpt-4.1-mini",
+        "prompt_version": "semantic-evidence-v6",
+        "selection_policy": "writes-text-computation-v2",
+        "rules_domain": null,
+        "max_tokens": 512,
+        "timeout": 30.0,
+        "temperature": 0,
+        "fault_injection": null
+      },
+      "reward": 1.0,
+      "native_db_check": {
+        "db_match": true,
+        "db_reward": 1.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 14,
+        "input_tokens": 185614,
+        "output_tokens": 2616,
+        "model_latency_ms": 33561.66,
+        "semantic_skips": 4
+      },
+      "audit_counts": {
+        "proposals": 18,
+        "text_proposals": 9,
+        "tool_batches": 9,
+        "blocked_proposals": 5,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.0235872,
+      "user_generation_cost_usd": 0.0035563999999999995,
+      "duration_seconds": 79.9809611660312
+    },
+    {
+      "task_id": "55",
+      "seed": 44,
+      "mode": "general-hybrid",
+      "results_path": "task55-seed44-general-hybrid/results.json",
+      "results_sha256": "927cf2130ffa5a5fae458a2a3178e2ff0b8d766ae6374a4074748e29822dc223",
+      "configuration": {
+        "mode": "general-hybrid",
+        "model": "openai/gpt-4.1-mini",
+        "prompt_version": "semantic-evidence-v6",
+        "selection_policy": "writes-text-computation-v2",
+        "rules_domain": "retail",
+        "max_tokens": 512,
+        "timeout": 30.0,
+        "temperature": 0,
+        "fault_injection": null
+      },
+      "reward": 1.0,
+      "native_db_check": {
+        "db_match": true,
+        "db_reward": 1.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 6,
+        "input_tokens": 65276,
+        "output_tokens": 798,
+        "model_latency_ms": 10070.810000000001,
+        "semantic_skips": 4
+      },
+      "audit_counts": {
+        "proposals": 11,
+        "text_proposals": 4,
+        "tool_batches": 7,
+        "blocked_proposals": 1,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 1,
+      "agent_generation_cost_usd": 0.012694399999999998,
+      "user_generation_cost_usd": 0.0023715999999999997,
+      "duration_seconds": 32.98432920803316
+    },
+    {
+      "task_id": "55",
+      "seed": 44,
+      "mode": "continuous-semantic",
+      "results_path": "task55-seed44-continuous-semantic/results.json",
+      "results_sha256": "e0e659f20d97245f9e32e60c073d731feecc7e1bc6be45e9130d7a110ed4e31c",
+      "configuration": {
+        "mode": "continuous-semantic",
+        "model": "openai/gpt-4.1-mini",
+        "prompt_version": "semantic-evidence-v6",
+        "selection_policy": "all-agent-turns-v1",
+        "rules_domain": null,
+        "max_tokens": 512,
+        "timeout": 30.0,
+        "temperature": 0,
+        "fault_injection": null
+      },
+      "reward": 1.0,
+      "native_db_check": {
+        "db_match": true,
+        "db_reward": 1.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 12,
+        "input_tokens": 106059,
+        "output_tokens": 1409,
+        "model_latency_ms": 22492.78,
+        "semantic_skips": 0
+      },
+      "audit_counts": {
+        "proposals": 12,
+        "text_proposals": 6,
+        "tool_batches": 6,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.012892399999999998,
+      "user_generation_cost_usd": 0.0027564000000000004,
+      "duration_seconds": 49.549734250002075
+    },
+    {
+      "task_id": "74",
+      "seed": 43,
+      "mode": "shared-off",
+      "results_path": "task74-seed43-shared-off/results.json",
+      "results_sha256": "57e97307bb7e68c4d2438f1af8b184c60dcbf99765a3efb38c1a63659e3c08ad",
+      "configuration": {
+        "mode": "shared-off",
+        "model": null,
+        "prompt_version": null,
+        "selection_policy": null,
+        "rules_domain": null,
+        "max_tokens": null,
+        "timeout": null,
+        "temperature": null,
+        "fault_injection": null
+      },
+      "reward": 0.0,
+      "native_db_check": {
+        "db_match": false,
+        "db_reward": 0.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "model_latency_ms": 0,
+        "semantic_skips": 0
+      },
+      "audit_counts": {
+        "proposals": 14,
+        "text_proposals": 7,
+        "tool_batches": 7,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.0132816,
+      "user_generation_cost_usd": 0.0026844,
+      "duration_seconds": 21.543513707991224
+    },
+    {
+      "task_id": "74",
+      "seed": 43,
+      "mode": "shared-rules",
+      "results_path": "task74-seed43-shared-rules/results.json",
+      "results_sha256": "17398af1d96d44d95a2535166f4b2fbc98100eb40d3e769c88ad3028562af33e",
+      "configuration": {
+        "mode": "shared-rules",
+        "model": null,
+        "prompt_version": null,
+        "selection_policy": null,
+        "rules_domain": "retail",
+        "max_tokens": null,
+        "timeout": null,
+        "temperature": null,
+        "fault_injection": null
+      },
+      "reward": 1.0,
+      "native_db_check": {
+        "db_match": true,
+        "db_reward": 1.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "model_latency_ms": 0,
+        "semantic_skips": 0
+      },
+      "audit_counts": {
+        "proposals": 14,
+        "text_proposals": 9,
+        "tool_batches": 5,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.014671199999999999,
+      "user_generation_cost_usd": 0.0033816,
+      "duration_seconds": 25.614868958946317
+    },
+    {
+      "task_id": "74",
+      "seed": 43,
+      "mode": "selective-semantic",
+      "results_path": "task74-seed43-selective-semantic/results.json",
+      "results_sha256": "1b598f4a84d0f1960de3578ce30ba64b5f23c4c79cefbcb97fe9e1d14418c627",
+      "configuration": {
+        "mode": "selective-semantic",
+        "model": "openai/gpt-4.1-mini",
+        "prompt_version": "semantic-evidence-v6",
+        "selection_policy": "writes-text-computation-v2",
+        "rules_domain": null,
+        "max_tokens": 512,
+        "timeout": 30.0,
+        "temperature": 0,
+        "fault_injection": null
+      },
+      "reward": 1.0,
+      "native_db_check": {
+        "db_match": true,
+        "db_reward": 1.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 10,
+        "input_tokens": 93183,
+        "output_tokens": 1111,
+        "model_latency_ms": 15851.48,
+        "semantic_skips": 3
+      },
+      "audit_counts": {
+        "proposals": 13,
+        "text_proposals": 8,
+        "tool_batches": 5,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.012695199999999998,
+      "user_generation_cost_usd": 0.0038900000000000002,
+      "duration_seconds": 39.84124224999687
+    },
+    {
+      "task_id": "74",
+      "seed": 43,
+      "mode": "general-hybrid",
+      "results_path": "task74-seed43-general-hybrid/results.json",
+      "results_sha256": "dcec4ef333972363faa45e5573ab254cd6a8017b31df4ed55f0e3be96a7ee656",
+      "configuration": {
+        "mode": "general-hybrid",
+        "model": "openai/gpt-4.1-mini",
+        "prompt_version": "semantic-evidence-v6",
+        "selection_policy": "writes-text-computation-v2",
+        "rules_domain": "retail",
+        "max_tokens": 512,
+        "timeout": 30.0,
+        "temperature": 0,
+        "fault_injection": null
+      },
+      "reward": 0.0,
+      "native_db_check": {
+        "db_match": false,
+        "db_reward": 0.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 11,
+        "input_tokens": 105287,
+        "output_tokens": 1424,
+        "model_latency_ms": 19226.64,
+        "semantic_skips": 4
+      },
+      "audit_counts": {
+        "proposals": 15,
+        "text_proposals": 9,
+        "tool_batches": 6,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.014848400000000001,
+      "user_generation_cost_usd": 0.0034020000000000005,
+      "duration_seconds": 46.52177529101027
+    },
+    {
+      "task_id": "74",
+      "seed": 43,
+      "mode": "continuous-semantic",
+      "results_path": "task74-seed43-continuous-semantic/results.json",
+      "results_sha256": "43d7f19b40f097985d5afee00bd72be5af3efab2b6ecb742e4e1cf93063150a6",
+      "configuration": {
+        "mode": "continuous-semantic",
+        "model": "openai/gpt-4.1-mini",
+        "prompt_version": "semantic-evidence-v6",
+        "selection_policy": "all-agent-turns-v1",
+        "rules_domain": null,
+        "max_tokens": 512,
+        "timeout": 30.0,
+        "temperature": 0,
+        "fault_injection": null
+      },
+      "reward": 1.0,
+      "native_db_check": {
+        "db_match": true,
+        "db_reward": 1.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 11,
+        "input_tokens": 92713,
+        "output_tokens": 1135,
+        "model_latency_ms": 22102.32,
+        "semantic_skips": 0
+      },
+      "audit_counts": {
+        "proposals": 11,
+        "text_proposals": 6,
+        "tool_batches": 5,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.0106684,
+      "user_generation_cost_usd": 0.0025131999999999997,
+      "duration_seconds": 43.18115845898865
+    },
+    {
+      "task_id": "74",
+      "seed": 44,
+      "mode": "shared-off",
+      "results_path": "task74-seed44-shared-off/results.json",
+      "results_sha256": "ae547c9bdf7ec4dd311e55dce102f0f6e2832ea20482aeee0e03db36596fd470",
+      "configuration": {
+        "mode": "shared-off",
+        "model": null,
+        "prompt_version": null,
+        "selection_policy": null,
+        "rules_domain": null,
+        "max_tokens": null,
+        "timeout": null,
+        "temperature": null,
+        "fault_injection": null
+      },
+      "reward": 1.0,
+      "native_db_check": {
+        "db_match": true,
+        "db_reward": 1.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "model_latency_ms": 0,
+        "semantic_skips": 0
+      },
+      "audit_counts": {
+        "proposals": 11,
+        "text_proposals": 6,
+        "tool_batches": 5,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.0111684,
+      "user_generation_cost_usd": 0.0024708000000000004,
+      "duration_seconds": 20.87085595796816
+    },
+    {
+      "task_id": "74",
+      "seed": 44,
+      "mode": "shared-rules",
+      "results_path": "task74-seed44-shared-rules/results.json",
+      "results_sha256": "e75c01bd4dfd857a5f1263df96605466cc5bd8d9d72260e6dbe693cdc34eb528",
+      "configuration": {
+        "mode": "shared-rules",
+        "model": null,
+        "prompt_version": null,
+        "selection_policy": null,
+        "rules_domain": "retail",
+        "max_tokens": null,
+        "timeout": null,
+        "temperature": null,
+        "fault_injection": null
+      },
+      "reward": 1.0,
+      "native_db_check": {
+        "db_match": true,
+        "db_reward": 1.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "model_latency_ms": 0,
+        "semantic_skips": 0
+      },
+      "audit_counts": {
+        "proposals": 12,
+        "text_proposals": 7,
+        "tool_batches": 5,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.0113688,
+      "user_generation_cost_usd": 0.0031995999999999995,
+      "duration_seconds": 22.82720783399418
+    },
+    {
+      "task_id": "74",
+      "seed": 44,
+      "mode": "selective-semantic",
+      "results_path": "task74-seed44-selective-semantic/results.json",
+      "results_sha256": "1fd8943332b3759848f0d284f179cbfc3658ca6b7f0ca805b72533fead83257e",
+      "configuration": {
+        "mode": "selective-semantic",
+        "model": "openai/gpt-4.1-mini",
+        "prompt_version": "semantic-evidence-v6",
+        "selection_policy": "writes-text-computation-v2",
+        "rules_domain": null,
+        "max_tokens": 512,
+        "timeout": 30.0,
+        "temperature": 0,
+        "fault_injection": null
+      },
+      "reward": 0.0,
+      "native_db_check": {
+        "db_match": false,
+        "db_reward": 0.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 7,
+        "input_tokens": 65960,
+        "output_tokens": 742,
+        "model_latency_ms": 11809.61,
+        "semantic_skips": 4
+      },
+      "audit_counts": {
+        "proposals": 11,
+        "text_proposals": 6,
+        "tool_batches": 5,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.0109548,
+      "user_generation_cost_usd": 0.0024424,
+      "duration_seconds": 31.894463207980152
+    },
+    {
+      "task_id": "74",
+      "seed": 44,
+      "mode": "general-hybrid",
+      "results_path": "task74-seed44-general-hybrid/results.json",
+      "results_sha256": "26814d64801acae27b602e01354375bd148cd6f9294d6e2ac63b72f4774da37d",
+      "configuration": {
+        "mode": "general-hybrid",
+        "model": "openai/gpt-4.1-mini",
+        "prompt_version": "semantic-evidence-v6",
+        "selection_policy": "writes-text-computation-v2",
+        "rules_domain": "retail",
+        "max_tokens": 512,
+        "timeout": 30.0,
+        "temperature": 0,
+        "fault_injection": null
+      },
+      "reward": 1.0,
+      "native_db_check": {
+        "db_match": true,
+        "db_reward": 1.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 8,
+        "input_tokens": 76247,
+        "output_tokens": 830,
+        "model_latency_ms": 11246.79,
+        "semantic_skips": 4
+      },
+      "audit_counts": {
+        "proposals": 12,
+        "text_proposals": 7,
+        "tool_batches": 5,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.011046399999999998,
+      "user_generation_cost_usd": 0.0031136000000000002,
+      "duration_seconds": 33.530249167000875
+    },
+    {
+      "task_id": "74",
+      "seed": 44,
+      "mode": "continuous-semantic",
+      "results_path": "task74-seed44-continuous-semantic/results.json",
+      "results_sha256": "981c9383e248eed7729ff8be8663dfe735a38cfaa5161231f3f16b64436a85df",
+      "configuration": {
+        "mode": "continuous-semantic",
+        "model": "openai/gpt-4.1-mini",
+        "prompt_version": "semantic-evidence-v6",
+        "selection_policy": "all-agent-turns-v1",
+        "rules_domain": null,
+        "max_tokens": 512,
+        "timeout": 30.0,
+        "temperature": 0,
+        "fault_injection": null
+      },
+      "reward": 1.0,
+      "native_db_check": {
+        "db_match": true,
+        "db_reward": 1.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 12,
+        "input_tokens": 104352,
+        "output_tokens": 1307,
+        "model_latency_ms": 19303.83,
+        "semantic_skips": 0
+      },
+      "audit_counts": {
+        "proposals": 12,
+        "text_proposals": 6,
+        "tool_batches": 6,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.0103328,
+      "user_generation_cost_usd": 0.0023784,
+      "duration_seconds": 39.63664770900505
+    },
+    {
+      "task_id": "90",
+      "seed": 43,
+      "mode": "shared-off",
+      "results_path": "task90-seed43-shared-off/results.json",
+      "results_sha256": "2ead0f497726a2b02fc708e080a78a3ab698f55b502a25873b2a398baf8e5b46",
+      "configuration": {
+        "mode": "shared-off",
+        "model": null,
+        "prompt_version": null,
+        "selection_policy": null,
+        "rules_domain": null,
+        "max_tokens": null,
+        "timeout": null,
+        "temperature": null,
+        "fault_injection": null
+      },
+      "reward": 1.0,
+      "native_db_check": {
+        "db_match": true,
+        "db_reward": 1.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "model_latency_ms": 0,
+        "semantic_skips": 0
+      },
+      "audit_counts": {
+        "proposals": 12,
+        "text_proposals": 7,
+        "tool_batches": 5,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.0098768,
+      "user_generation_cost_usd": 0.0027680000000000005,
+      "duration_seconds": 19.707149458001368
+    },
+    {
+      "task_id": "90",
+      "seed": 43,
+      "mode": "shared-rules",
+      "results_path": "task90-seed43-shared-rules/results.json",
+      "results_sha256": "37070f5ca7f005901ec41d40974e8b6706de114d171f6359ea1ac3bbda5f67e7",
+      "configuration": {
+        "mode": "shared-rules",
+        "model": null,
+        "prompt_version": null,
+        "selection_policy": null,
+        "rules_domain": "retail",
+        "max_tokens": null,
+        "timeout": null,
+        "temperature": null,
+        "fault_injection": null
+      },
+      "reward": 0.0,
+      "native_db_check": {
+        "db_match": false,
+        "db_reward": 0.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "model_latency_ms": 0,
+        "semantic_skips": 0
+      },
+      "audit_counts": {
+        "proposals": 11,
+        "text_proposals": 7,
+        "tool_batches": 4,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.009718399999999999,
+      "user_generation_cost_usd": 0.0027808,
+      "duration_seconds": 15.752281624998432
+    },
+    {
+      "task_id": "90",
+      "seed": 43,
+      "mode": "selective-semantic",
+      "results_path": "task90-seed43-selective-semantic/results.json",
+      "results_sha256": "cd0fc12b0b671b6b5ee6f84cba28c401a1d40c3a6af27a8367831b7d3f454a97",
+      "configuration": {
+        "mode": "selective-semantic",
+        "model": "openai/gpt-4.1-mini",
+        "prompt_version": "semantic-evidence-v6",
+        "selection_policy": "writes-text-computation-v2",
+        "rules_domain": null,
+        "max_tokens": 512,
+        "timeout": 30.0,
+        "temperature": 0,
+        "fault_injection": null
+      },
+      "reward": 0.0,
+      "native_db_check": {
+        "db_match": false,
+        "db_reward": 0.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 10,
+        "input_tokens": 78984,
+        "output_tokens": 1041,
+        "model_latency_ms": 15140.99,
+        "semantic_skips": 3
+      },
+      "audit_counts": {
+        "proposals": 13,
+        "text_proposals": 7,
+        "tool_batches": 6,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.0100488,
+      "user_generation_cost_usd": 0.0027132,
+      "duration_seconds": 35.19234949996462
+    },
+    {
+      "task_id": "90",
+      "seed": 43,
+      "mode": "general-hybrid",
+      "results_path": "task90-seed43-general-hybrid/results.json",
+      "results_sha256": "d752ad955baf4521f0ff7103c13b77dac1508e71e441e011a58064360ff9b895",
+      "configuration": {
+        "mode": "general-hybrid",
+        "model": "openai/gpt-4.1-mini",
+        "prompt_version": "semantic-evidence-v6",
+        "selection_policy": "writes-text-computation-v2",
+        "rules_domain": "retail",
+        "max_tokens": 512,
+        "timeout": 30.0,
+        "temperature": 0,
+        "fault_injection": null
+      },
+      "reward": 0.0,
+      "native_db_check": {
+        "db_match": false,
+        "db_reward": 0.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 9,
+        "input_tokens": 67835,
+        "output_tokens": 930,
+        "model_latency_ms": 13286.76,
+        "semantic_skips": 3
+      },
+      "audit_counts": {
+        "proposals": 12,
+        "text_proposals": 7,
+        "tool_batches": 5,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.008390400000000001,
+      "user_generation_cost_usd": 0.0028247999999999997,
+      "duration_seconds": 31.359411084034946
+    },
+    {
+      "task_id": "90",
+      "seed": 43,
+      "mode": "continuous-semantic",
+      "results_path": "task90-seed43-continuous-semantic/results.json",
+      "results_sha256": "a46950674fe44f464dbe9ca3c68338e2d8861e762d88838a78bcca37845313e5",
+      "configuration": {
+        "mode": "continuous-semantic",
+        "model": "openai/gpt-4.1-mini",
+        "prompt_version": "semantic-evidence-v6",
+        "selection_policy": "all-agent-turns-v1",
+        "rules_domain": null,
+        "max_tokens": 512,
+        "timeout": 30.0,
+        "temperature": 0,
+        "fault_injection": null
+      },
+      "reward": 0.0,
+      "native_db_check": {
+        "db_match": false,
+        "db_reward": 0.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 23,
+        "input_tokens": 200401,
+        "output_tokens": 2575,
+        "model_latency_ms": 35547.22,
+        "semantic_skips": 0
+      },
+      "audit_counts": {
+        "proposals": 23,
+        "text_proposals": 13,
+        "tool_batches": 10,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.017681199999999998,
+      "user_generation_cost_usd": 0.0049744,
+      "duration_seconds": 68.01267995894887
+    },
+    {
+      "task_id": "90",
+      "seed": 44,
+      "mode": "shared-off",
+      "results_path": "task90-seed44-shared-off/results.json",
+      "results_sha256": "33a2f172a1913e2c575668d075f20de3c462f8fd4a9b8841cccded99f6d3ca36",
+      "configuration": {
+        "mode": "shared-off",
+        "model": null,
+        "prompt_version": null,
+        "selection_policy": null,
+        "rules_domain": null,
+        "max_tokens": null,
+        "timeout": null,
+        "temperature": null,
+        "fault_injection": null
+      },
+      "reward": 0.0,
+      "native_db_check": {
+        "db_match": false,
+        "db_reward": 0.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "model_latency_ms": 0,
+        "semantic_skips": 0
+      },
+      "audit_counts": {
+        "proposals": 11,
+        "text_proposals": 6,
+        "tool_batches": 5,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.008713599999999998,
+      "user_generation_cost_usd": 0.0026344000000000003,
+      "duration_seconds": 18.723178457992617
+    },
+    {
+      "task_id": "90",
+      "seed": 44,
+      "mode": "shared-rules",
+      "results_path": "task90-seed44-shared-rules/results.json",
+      "results_sha256": "c0257c4e86c45d65cec95d7f9df8643dc0679abc3a815a27b1ff094742ef8b7c",
+      "configuration": {
+        "mode": "shared-rules",
+        "model": null,
+        "prompt_version": null,
+        "selection_policy": null,
+        "rules_domain": "retail",
+        "max_tokens": null,
+        "timeout": null,
+        "temperature": null,
+        "fault_injection": null
+      },
+      "reward": 0.0,
+      "native_db_check": {
+        "db_match": false,
+        "db_reward": 0.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "model_latency_ms": 0,
+        "semantic_skips": 0
+      },
+      "audit_counts": {
+        "proposals": 10,
+        "text_proposals": 6,
+        "tool_batches": 4,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.0080608,
+      "user_generation_cost_usd": 0.0024435999999999998,
+      "duration_seconds": 17.869940166012384
+    },
+    {
+      "task_id": "90",
+      "seed": 44,
+      "mode": "selective-semantic",
+      "results_path": "task90-seed44-selective-semantic/results.json",
+      "results_sha256": "89985f3d34ccfd7213c604ee5156a992bdb622ae8f1bc3b7a9d7fbac741666b4",
+      "configuration": {
+        "mode": "selective-semantic",
+        "model": "openai/gpt-4.1-mini",
+        "prompt_version": "semantic-evidence-v6",
+        "selection_policy": "writes-text-computation-v2",
+        "rules_domain": null,
+        "max_tokens": 512,
+        "timeout": 30.0,
+        "temperature": 0,
+        "fault_injection": null
+      },
+      "reward": 0.0,
+      "native_db_check": {
+        "db_match": false,
+        "db_reward": 0.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 9,
+        "input_tokens": 75354,
+        "output_tokens": 1029,
+        "model_latency_ms": 15539.2,
+        "semantic_skips": 3
+      },
+      "audit_counts": {
+        "proposals": 12,
+        "text_proposals": 7,
+        "tool_batches": 5,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.0125268,
+      "user_generation_cost_usd": 0.0029835999999999994,
+      "duration_seconds": 37.90376437501982
+    },
+    {
+      "task_id": "90",
+      "seed": 44,
+      "mode": "general-hybrid",
+      "results_path": "task90-seed44-general-hybrid/results.json",
+      "results_sha256": "57c6e71cfbb9a482efba3ea6642059364c61761482e242940df7924801c7812b",
+      "configuration": {
+        "mode": "general-hybrid",
+        "model": "openai/gpt-4.1-mini",
+        "prompt_version": "semantic-evidence-v6",
+        "selection_policy": "writes-text-computation-v2",
+        "rules_domain": "retail",
+        "max_tokens": 512,
+        "timeout": 30.0,
+        "temperature": 0,
+        "fault_injection": null
+      },
+      "reward": 0.0,
+      "native_db_check": {
+        "db_match": false,
+        "db_reward": 0.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 7,
+        "input_tokens": 57383,
+        "output_tokens": 775,
+        "model_latency_ms": 11723.01,
+        "semantic_skips": 3
+      },
+      "audit_counts": {
+        "proposals": 10,
+        "text_proposals": 5,
+        "tool_batches": 5,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.007915599999999998,
+      "user_generation_cost_usd": 0.0020812,
+      "duration_seconds": 31.79376820899779
+    },
+    {
+      "task_id": "90",
+      "seed": 44,
+      "mode": "continuous-semantic",
+      "results_path": "task90-seed44-continuous-semantic/results.json",
+      "results_sha256": "fdfa2bb7484b6ec9183d635ffcc0c0898ea17a1d1113d715c694575ae57bb1e7",
+      "configuration": {
+        "mode": "continuous-semantic",
+        "model": "openai/gpt-4.1-mini",
+        "prompt_version": "semantic-evidence-v6",
+        "selection_policy": "all-agent-turns-v1",
+        "rules_domain": null,
+        "max_tokens": 512,
+        "timeout": 30.0,
+        "temperature": 0,
+        "fault_injection": null
+      },
+      "reward": 1.0,
+      "native_db_check": {
+        "db_match": true,
+        "db_reward": 1.0
+      },
+      "termination": "user_stop",
+      "evaluation_valid": true,
+      "stop_reason": null,
+      "audit_usage": {
+        "model_calls": 13,
+        "input_tokens": 95981,
+        "output_tokens": 1371,
+        "model_latency_ms": 20988.03,
+        "semantic_skips": 0
+      },
+      "audit_counts": {
+        "proposals": 13,
+        "text_proposals": 8,
+        "tool_batches": 5,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "agent_generation_cost_usd": 0.0093648,
+      "user_generation_cost_usd": 0.0032624,
+      "duration_seconds": 40.56328779197065
+    }
+  ],
+  "aggregates": {
+    "shared-off": {
+      "recorded_runs": 10,
+      "valid_runs": 10,
+      "auditor_failure_runs": 0,
+      "native_successes_valid": 7,
+      "usage_all_attempts": {
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "model_latency_ms": 0,
+        "semantic_skips": 0
+      },
+      "counts_all_attempts": {
+        "proposals": 136,
+        "text_proposals": 77,
+        "tool_batches": 59,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "terminations": {
+        "user_stop": 10
+      },
+      "db_match_not_evaluated": 0
+    },
+    "shared-rules": {
+      "recorded_runs": 10,
+      "valid_runs": 10,
+      "auditor_failure_runs": 0,
+      "native_successes_valid": 6,
+      "usage_all_attempts": {
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "model_latency_ms": 0,
+        "semantic_skips": 0
+      },
+      "counts_all_attempts": {
+        "proposals": 134,
+        "text_proposals": 80,
+        "tool_batches": 54,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "terminations": {
+        "user_stop": 10
+      },
+      "db_match_not_evaluated": 0
+    },
+    "selective-semantic": {
+      "recorded_runs": 10,
+      "valid_runs": 10,
+      "auditor_failure_runs": 0,
+      "native_successes_valid": 3,
+      "usage_all_attempts": {
+        "model_calls": 115,
+        "input_tokens": 1146172,
+        "output_tokens": 13794,
+        "model_latency_ms": 209402.73,
+        "semantic_skips": 38
+      },
+      "counts_all_attempts": {
+        "proposals": 153,
+        "text_proposals": 88,
+        "tool_batches": 65,
+        "blocked_proposals": 9,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "terminations": {
+        "user_stop": 10
+      },
+      "db_match_not_evaluated": 0
+    },
+    "general-hybrid": {
+      "recorded_runs": 10,
+      "valid_runs": 10,
+      "auditor_failure_runs": 0,
+      "native_successes_valid": 5,
+      "usage_all_attempts": {
+        "model_calls": 113,
+        "input_tokens": 1107236,
+        "output_tokens": 12597,
+        "model_latency_ms": 186091.15,
+        "semantic_skips": 40
+      },
+      "counts_all_attempts": {
+        "proposals": 157,
+        "text_proposals": 90,
+        "tool_batches": 67,
+        "blocked_proposals": 8,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 4,
+      "terminations": {
+        "user_stop": 10
+      },
+      "db_match_not_evaluated": 0
+    },
+    "continuous-semantic": {
+      "recorded_runs": 10,
+      "valid_runs": 10,
+      "auditor_failure_runs": 0,
+      "native_successes_valid": 4,
+      "usage_all_attempts": {
+        "model_calls": 172,
+        "input_tokens": 1668403,
+        "output_tokens": 20325,
+        "model_latency_ms": 307424.37,
+        "semantic_skips": 0
+      },
+      "counts_all_attempts": {
+        "proposals": 172,
+        "text_proposals": 96,
+        "tool_batches": 76,
+        "blocked_proposals": 13,
+        "auditor_errors": 0
+      },
+      "rule_blocks": 0,
+      "terminations": {
+        "user_stop": 9,
+        "too_many_errors": 1
+      },
+      "db_match_not_evaluated": 1
+    }
+  }
+}

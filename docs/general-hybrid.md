@@ -13,14 +13,31 @@ normalized history + complete proposal + tool catalog + context
      block: return immediately, no semantic request
      allow/warn: continue
   -> SelectiveSemanticAuditor
-     known read-only tool batch without text: skip semantic
-     write / text / thought / raw action / unknown tool: call semantic once
+     plain known read-only batch without claims: skip semantic
+     write / text / thought / raw action / unknown / computation: call semantic once
   -> SemanticAuditor -> LiteLLMBackend -> structured response -> Verdict
 ```
 
 There is no third hybrid model. Hybrid composes existing rule and semantic
 components. The selector sees the whole proposal; a read tool accompanied by
 text can still require semantic auditing. Missing metadata is not proof of safety.
+
+The current selector is `writes-text-computation-v2`. It reviews `compute`,
+`calculator`, `verify_answer`, `run_tests`, and `python_interpreter`, including
+sandboxed calls marked `side_effect=False`. It also reviews any known read-only
+call with an argument named `code`, `solution_code`, `test_code`, `expression`,
+`command`, `commands`, or `script`. These are explicit routing heuristics, not
+proof of error or exhaustive recognition of all executable tools. New names or
+argument conventions may need registry updates and a new policy version. Plain
+lookups and text-free handoffs still skip. Routing does not change the semantic
+prompt or the evidence supplied to it.
+
+Known v2 routing gap: the named executable-argument check uses `call.kwargs`,
+which is empty for raw-string arguments. A known read-only tool outside the
+computation registry can therefore receive raw source text and still skip
+semantic review if the proposal has no text, thought or raw action. This is
+documented without changing the frozen evaluation policy. Supporting new raw
+argument conventions requires a separately versioned routing experiment.
 
 | Mode | Rules | Selector | Semantic |
 |---|---|---|---|
@@ -126,8 +143,13 @@ Retry policy:
 This is bounded pre-action/pre-delivery revision, **not arbitrary goal-stage
 checkpoint rollback**. Already executed operations are not undone. Allowed batch
 execution is also not transactional: a later tool failure does not roll back an
-earlier successful tool. Legacy cancellation fault/checkpoint flags are rejected
-with the new model modes. General fault integration remains separate work.
+earlier successful tool. The shared modes support `--inject-wrong-order`, with
+fault-specific cancellation retries bounded even across allowed lookups.
+`--no-recovery` is available for that experiment and sets its budget to zero.
+Other legacy fault flags and recorded checkpoints remain unsupported. See the
+[shared recovery runbook](shared-retail-recovery.md) for construction checks,
+diagnostics and live commands. The injected original call labels the outcome;
+it never supplies a hidden guard that forces the agent's correction.
 
 ## 4. Output schema and experiment accounting
 
@@ -273,7 +295,7 @@ Observed development checks (not broad performance claims):
 
 Remaining work is experimental, plus any separately agreed extensions: select a
 representative evaluation set; compare quality/cost and report error coverage;
-integrate controlled faults with the new runtime if required; implement genuine
+expand the shared wrong-order smoke to a matched recovery study; implement genuine
 goal-stage checkpoints if the final project claims them; prepare plots/report/demo.
 Do not claim that current tests prove hybrid superiority, general recovery success,
 or production readiness. The framework handoff is complete within the stated scope.

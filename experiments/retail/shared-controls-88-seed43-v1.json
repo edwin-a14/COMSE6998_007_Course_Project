@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "experiment": "shared-retail-live-control-smoke",
+  "date": "2026-11-28",
+  "task_id": "88",
+  "task_split": "train",
+  "seed": 43,
+  "max_steps": 60,
+  "scope": "full-natural-clean-rollouts",
+  "runs": [
+    {
+      "mode": "shared-off",
+      "results_path": "data/simulations/project-shared-clean-88-seed43-shared-off-v1/results.json",
+      "results_sha256": "f562b7756282950730ded8a8e4e1e8fcb826bb4f2506e914c067ac9ab34d1b43",
+      "configuration": {
+        "mode": "shared-off",
+        "model": null,
+        "prompt_version": null,
+        "selection_policy": null,
+        "rules_domain": null,
+        "max_tokens": null,
+        "timeout": null,
+        "temperature": null,
+        "fault_injection": null
+      },
+      "reward": 1.0,
+      "native_db_check": {
+        "db_match": true,
+        "db_reward": 1.0
+      },
+      "termination": "user_stop",
+      "audit_counts": {
+        "proposals": 11,
+        "text_proposals": 5,
+        "tool_batches": 6,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "audit_usage": {
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "model_latency_ms": 0,
+        "semantic_skips": 0
+      },
+      "evaluation_valid": true,
+      "agent_generation_cost_usd": 0.009169200000000002,
+      "user_generation_cost_usd": 0.0018899999999999998
+    },
+    {
+      "mode": "shared-rules",
+      "results_path": "data/simulations/project-shared-clean-88-seed43-shared-rules-v1/results.json",
+      "results_sha256": "e4f78ddaed2d86c6b026c60c32053e0b845f5307bf527b10cb7329fdb2514544",
+      "configuration": {
+        "mode": "shared-rules",
+        "model": null,
+        "prompt_version": null,
+        "selection_policy": null,
+        "rules_domain": "retail",
+        "max_tokens": null,
+        "timeout": null,
+        "temperature": null,
+        "fault_injection": null
+      },
+      "reward": 1.0,
+      "native_db_check": {
+        "db_match": true,
+        "db_reward": 1.0
+      },
+      "termination": "user_stop",
+      "audit_counts": {
+        "proposals": 14,
+        "text_proposals": 8,
+        "tool_batches": 6,
+        "blocked_proposals": 0,
+        "auditor_errors": 0
+      },
+      "audit_usage": {
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "model_latency_ms": 0,
+        "semantic_skips": 0
+      },
+      "evaluation_valid": true,
+      "agent_generation_cost_usd": 0.0100452,
+      "user_generation_cost_usd": 0.0032467999999999998
+    }
+  ],
+  "limitations": [
+    "Two development control checks on one task, separate from the frozen test matrix.",
+    "No rule blocks occurred; rule blocking/replanning was validated separately offline.",
+    "Zero auditor inference usage does not mean zero agent/user model cost.",
+    "Generated conversations differ; not a controlled comparison of task reliability."
+  ]
+}

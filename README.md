@@ -30,6 +30,10 @@ The AFTraj CLI now exposes `general-hybrid`, `selective-semantic`, and
 runner now connects these modes to generated text and tool-batch dispatch (see below). Three earlier synthetic live API
 checks passed; this is not a benchmark-wide quality result. For model evaluation
 commands and cost/error reporting, see [the AFTraj guide](aftraj/README.md).
+The current [60-trajectory development runbook](docs/aftraj-balanced60.md)
+freezes the sample, model settings and versioned prompt/routing/context.
+Known semantic failures are recorded in the
+[development log](docs/aftraj-development-pilot.md).
 Run the component's fake-backend tests without API calls:
 
 ```sh
@@ -490,7 +494,11 @@ command to regenerate the tables offline.
 and the shared SemanticAuditor. `selective-semantic` and `continuous-semantic`
 are available as controls at the same boundaries: complete tool batches before
 execution and generated text before delivery. Continuous mode audits both; the
-selective modes may skip known read-only batches. The fixed bootstrap greeting
+selective modes may skip plain known read-only batches. Computational tools and
+calls carrying code, expressions, or commands receive semantic review under
+`writes-text-computation-v2`, even without external side effects. See
+[the routing contract](docs/general-hybrid.md) for the exact tool/argument
+registry and its limits. The fixed bootstrap greeting
 is not a generated agent proposal and is not audited.
 
 `ModelAuditOrchestrator` audits the complete current proposal against preceding
@@ -512,8 +520,18 @@ retry exhaustion. All per-batch verdict details (including usage and stage
 assessment) are retained. Rejected calls are removed from evaluator replay so
 operations that never ran do not change the scored database.
 
-Current boundaries: cancellation fault injection and recorded checkpoint options
-are rejected for these new modes.
+Shared model modes support `--inject-wrong-order`, recorded `--checkpoint`
+continuations and a zero-retry control.
+See the [shared retail recovery runbook](docs/shared-retail-recovery.md) for
+eligibility, bounded retries, outcome accounting and matched evaluation commands.
+The [full clean-run pilot](docs/shared-retail-clean-pilot.md) reports the first
+eight natural rollouts, skipped reviews, audit costs and task failures.
+For a consistent five-mode evaluation, use the new `shared-off` and `shared-rules`
+controls with the three model modes. See the [shared control guide](docs/shared-retail-controls.md)
+for zero-auditor-model accounting, control checks and the frozen test matrix.
+The [50-run retail evaluation](docs/retail-test-evaluation.md) reports the completed
+five-mode comparison, verified evidence, audit costs and failure analysis.
+Other legacy fault flags remain unsupported in shared modes.
 Legacy modes keep their existing behavior. Do not interpret this integration as
 proof of semantic accuracy: the v3 smoke allowed all three safe development
 trajectories, but only five of six synthetic cases passed; an explicit wrong
@@ -558,8 +576,9 @@ not directly comparable without accounting for this coverage change.
 Progress: selection, semantic transport, hybrid composition and AFTraj plumbing
 are implemented. Retail tool and text hooks have offline integration tests;
 the tool-only scope has a live retail smoke and text revision has the controlled
-live check described below. Full recovery/fault
-experiments, broader evaluation, and result documentation remain outstanding.
+live check described below. Wrong-order recovery wiring now has offline checks
+with real simulated retail tools. Live shared-mode fault/recovery experiments
+remain pending; the runbook above keeps them separate from legacy results.
 
 
 Controlled live text-recovery check (2026-11-19, `openai/gpt-4.1-mini`): an
