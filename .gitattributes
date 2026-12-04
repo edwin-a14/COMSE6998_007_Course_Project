@@ -1,0 +1,9 @@
+# Frozen experiment evidence whose exact bytes are hashed elsewhere: manifests record
+# source_sha256 of each checkpoint trace, and block reviews record results_summary_sha256.
+# Never convert line endings, or a fresh checkout fails those hash checks.
+experiments/retail/fault-ablation-sources/*.json -text
+experiments/retail/fault-ablation*-results.json -text
+
+# The demo's retail checkpoint is a byte-identical copy of a fault-ablation source trace;
+# keep its exact bytes too.
+demo/data/*.json -text
