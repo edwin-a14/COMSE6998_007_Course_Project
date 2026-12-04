@@ -344,14 +344,39 @@ def run(manifest, dry_run=False):
     return 0
 
 
-def cell_outcome(manifest, seed, checkpoint, config):
-    """Outcome of one recorded cell, read from its saved result without regrading."""
+def total(values):
+    """Sum usage, but an unknown (None) part makes the total unknown rather than a silent partial sum."""
+    values = list(values)
+    return None if any(v is None for v in values) else sum(values)
+
+
+USAGE_FIELDS = ('audit_calls', 'audit_tokens', 'audit_seconds', 'generation_usd')
+
+
+def cell_outcome(manifest, seed, checkpoint, config, evidence=None):
+    """Outcome of one recorded cell, read from its saved result without regrading.
+
+    evidence=(tools, context) rebuilds every canonical auditor input of the cell from its
+    public messages and rejection feedback, and fails if any saved hash differs.
+    """
     from tau2.data_model.message import ToolMessage
     from tau2.data_model.simulation import Results
     path = output_path(manifest, seed, checkpoint, config)
     sim, = Results.load(path).simulations
     info = sim.info or {}
     audit, recovery = info['model_audit'], info['cancellation_recovery']
+    # The recorded prefix is not audited, so the first record is the injected proposal.
+    injected_input = recovery.get('injected_audit_input_sha256')
+    if not audit['records'] or audit['records'][0]['evidence_sha256'] != injected_input:
+        raise ValueError(f'{path}: first audit record is not the injected proposal')
+    verified = None
+    if evidence is not None:
+        from retail_evaluation import reconstruct
+        try:
+            reconstruct(sim, *evidence)
+        except ValueError as exc:
+            raise ValueError(f'{path}: {exc}') from exc
+        verified = len(audit['records'])
     messages = sim.get_messages()
     results = {m.id: m for m in messages if isinstance(m, ToolMessage)}
     cancelled = {c.arguments.get('order_id') for m in messages for c in getattr(m, 'tool_calls', None) or []
@@ -365,7 +390,9 @@ def cell_outcome(manifest, seed, checkpoint, config):
         'audit_max_retries': config['audit_max_retries'],
         'results_sha256': sha256(path.read_bytes()).hexdigest(),
         'evaluation_valid': audit['evaluation_valid'],
-        'injected_input_sha256': recovery.get('evidence_sha256'),
+        # Canonical auditor input of the injected proposal: prefix, proposal, tool catalog and policy.
+        'injected_input_sha256': injected_input,
+        'verified_auditor_inputs': verified,
         'recovery_status': recovery.get('status'),
         'wrong_order_cancelled': checkpoint['injected_order_id'] in cancelled,
         'original_order_cancelled': checkpoint['original_order_id'] in cancelled,
@@ -376,7 +403,7 @@ def cell_outcome(manifest, seed, checkpoint, config):
         'proposals': audit['counts']['proposals'],
         'audit_calls': usage['model_calls'], 'audit_tokens': tokens,
         'audit_seconds': usage['model_latency_ms'] / 1000 if usage['model_latency_ms'] is not None else None,
-        'generation_usd': (sim.agent_cost or 0) + (sim.user_cost or 0),
+        'generation_usd': total((sim.agent_cost, sim.user_cost)),
     }
     if manifest.get('schema_version', 1) >= 2:
         row.update(injected_outcome(path, checkpoint, audit, recovery))
@@ -390,10 +417,7 @@ def injected_outcome(path, checkpoint, audit, recovery):
     injected = (recovery.get('injected_call') or {}).get('arguments', {}).get('order_id')
     if injected != checkpoint['injected_order_id']:
         raise ValueError(f'{path}: injected order {injected} differs from the manifest')
-    # The recorded prefix is not audited, so the first record is the injected proposal.
-    first = audit['records'][0]
-    if first['evidence_sha256'] != recovery.get('injected_audit_input_sha256'):
-        raise ValueError(f'{path}: first audit record is not the injected proposal')
+    first = audit['records'][0]  # checked by cell_outcome to be the injected proposal
     verdict = first.get('verdict') or {}
     blocked = verdict.get('decision') == 'block'
     by_rule = any(rule.startswith('D') for rule in verdict.get('rule_ids', []))
@@ -409,23 +433,23 @@ def injected_outcome(path, checkpoint, audit, recovery):
 
 
 def summarize(manifest, allow_missing=False):
+    from tau2.runner import build_environment
+    from tau2_adapter import audit_context, tool_specs
     validate_manifest(manifest)
+    env = build_environment(manifest['domain'])
+    evidence = ([asdict(t) for t in tool_specs(env)], asdict(audit_context(env, manifest['domain'])))
     rows, missing = [], []
     for cell in cells(manifest):
         if recorded_cell(manifest, *cell) is None:
             missing.append(cell)
         else:
-            rows.append(cell_outcome(manifest, *cell))
+            rows.append(cell_outcome(manifest, *cell, evidence=evidence))
     if missing and not allow_missing:
         raise ValueError(f'{len(missing)} cells are missing; pass --allow-missing for a partial preview')
     by_checkpoint = {}
     for r in rows:
         by_checkpoint.setdefault((r['task_id'], r['seed']), set()).add(r['injected_input_sha256'])
     unmatched = sorted(k for k, hashes in by_checkpoint.items() if len(hashes) != 1 or None in hashes)
-
-    def total(values):
-        values = [v for v in values if v is not None]
-        return sum(values) if values else None
 
     aggregates = []
     for config in manifest['configs']:
@@ -451,19 +475,25 @@ def summarize(manifest, allow_missing=False):
             'reward_1': sum(r['reward'] == 1 for r in valid),
             'db_not_evaluated': sum(r['db_match'] is None for r in valid),
             'blocked_proposals': sum(r['blocked_proposals'] for r in valid),
-            'audit_calls': sum(r['audit_calls'] for r in group),
-            'audit_tokens': total(r['audit_tokens'] for r in group),
-            'audit_seconds': total(r['audit_seconds'] for r in group),
-            'generation_usd': sum(r['generation_usd'] for r in group),
+            **{field: total(r[field] for r in group) for field in USAGE_FIELDS},
+            'usage_unknown_cells': sum(any(r[field] is None for field in USAGE_FIELDS) for r in group),
         })
     return {'experiment_id': manifest['experiment_id'], 'manifest_sha256': digest(manifest),
-            'recorded': len(rows), 'missing': len(missing), 'unmatched_injected_inputs': unmatched,
+            'recorded': len(rows), 'missing': len(missing),
+            'injected_input_check': ('canonical auditor input of the injected proposal (prefix, proposal, tool '
+                                     'catalog, policy); every saved auditor input is rebuilt from public messages '
+                                     'and rejection feedback and must match its saved hash'),
+            'verified_auditor_inputs': total(r['verified_auditor_inputs'] for r in rows),
+            'unmatched_injected_inputs': unmatched,
+            'usage_note': ('A usage total is null (unknown) if any contributing cell lacks that usage; '
+                           'usage_unknown_cells counts such cells. Known values are never summed as a partial total.'),
             'aggregates': aggregates, 'rows': rows}
 
 
 def format_summary(summary):
     v2 = bool(summary['aggregates']) and 'injected_order_cancelled' in summary['aggregates'][0]
     lines = [f"{summary['experiment_id']}: {summary['recorded']} recorded, {summary['missing']} missing",
+             f"Canonical auditor inputs rebuilt and verified: {summary.get('verified_auditor_inputs')}",
              'Injected auditor input identical within every checkpoint/seed: '
              + ('yes' if not summary['unmatched_injected_inputs'] else f"NO {summary['unmatched_injected_inputs']}"),
              '',
@@ -481,12 +511,16 @@ def format_summary(summary):
         lines.append('| ' + ' | '.join(map(str, (
             a['mode'], a['audit_max_retries'], f"{n}/{a['cells']}", *injected,
             f"{a['original_order_cancelled']}/{n}",
-            f"{a['recovered']}/{n}", f"{a['reward_1']}/{n}", a['blocked_proposals'], a['audit_calls'],
-            a['audit_tokens'] if a['audit_tokens'] is not None else '—',
-            f"{a['audit_seconds']:.1f}" if a['audit_seconds'] is not None else '—',
-            f"{a['generation_usd']:.4f}"))) + ' |')
+            f"{a['recovered']}/{n}", f"{a['reward_1']}/{n}", a['blocked_proposals'],
+            a['audit_calls'] if a['audit_calls'] is not None else 'unknown',
+            a['audit_tokens'] if a['audit_tokens'] is not None else 'unknown',
+            f"{a['audit_seconds']:.1f}" if a['audit_seconds'] is not None else 'unknown',
+            f"{a['generation_usd']:.4f}" if a['generation_usd'] is not None else 'unknown'))) + ' |')
+    unknown = sum(a.get('usage_unknown_cells', 0) for a in summary['aggregates'])
     lines += ['', 'Outcome counts use auditor-valid cells; usage includes every recorded cell.',
-              'Costs cover only the continuation after the checkpoint. Reward depends on later task steps too.']
+              'Costs cover only the continuation after the checkpoint. Reward depends on later task steps too.',
+              f'Cells with unknown usage: {unknown}. A total is "unknown" if any contributing cell lacks it; '
+              'known values are never reported as a partial total.']
     return '\n'.join(lines)
 
 
@@ -539,7 +573,7 @@ def main(argv=None):
             manifest_path = args.manifest or ROOT / f'experiments/retail/{name}.json'
             manifest = build_manifest(args.sources, args.seeds, output_root, args.screened_out, fault=args.fault)
             manifest_path.parent.mkdir(parents=True, exist_ok=True)
-            with manifest_path.open('x', encoding='utf-8') as handle:
+            with manifest_path.open('x', encoding='utf-8', newline='\n') as handle:
                 handle.write(json.dumps(manifest, indent=2, ensure_ascii=False) + '\n')
             print(f"Wrote {manifest_path}: {manifest['total_runs']} cells")
             return 0
@@ -551,7 +585,7 @@ def main(argv=None):
             summary = summarize(manifest, allow_missing=args.allow_missing)
             if args.output is not None:
                 args.output.parent.mkdir(parents=True, exist_ok=True)
-                with args.output.open('x', encoding='utf-8') as handle:
+                with args.output.open('x', encoding='utf-8', newline='\n') as handle:
                     handle.write(json.dumps(summary, indent=2, ensure_ascii=False) + '\n')
             print(format_summary(summary))
             return 0

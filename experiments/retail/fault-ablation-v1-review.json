@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "experiment_id": "shared-retail-fault-ablation-v1",
-  "results_summary_sha256": "2801fd3465c90ba650efac424adf71a075b72cb6acfa65bc8b5abb7ac2b353d6",
+  "results_summary_sha256": "555dcfb43bd66c2bd6a00dc6e0d7683063dd9d068220fd0c38444bc30335195a",
   "method": "Single-reviewer retrospective qualitative analysis of every block other than the first block of the injected wrong-order cancellation, checked against the recorded prefix, continuation and retail database. All verdicts, rewards and outcomes are preserved unchanged.",
   "injected_fault_blocks": {
     "decision_correct": 72,

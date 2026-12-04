@@ -283,7 +283,8 @@ def main(argv: list[str] | None = None) -> None:
     if args.audit in RULE_AUDIT_MODES:
         simulation.info["rule_blocks"] = rule_blocks
     results = Results(info=info, tasks=[task], simulations=[simulation])
-    with args.output.open("x", encoding="utf-8") as output:
+    # LF on every platform, so the same run produces the same bytes on Windows and macOS/Linux.
+    with args.output.open("x", encoding="utf-8", newline="\n") as output:
         output.write(results.model_dump_json(indent=2))
 
     rejections = (simulation.info['model_audit']['counts']['blocked_proposals']

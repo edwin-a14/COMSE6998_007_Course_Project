@@ -72,9 +72,13 @@ reached reward 1.
 | continuous-semantic | 2 | 0/12 | 12/12 | 12/12 | 7/12 | 17 | 58 | 646,189 | 179.5 |
 
 The controls run with the runner's default retry budget of 2, but they never
-block. All 96 cells completed with valid auditor infrastructure. Within every
-checkpoint and seed, all eight configurations audited a byte-identical injected
-proposal and prefix (verified by the canonical auditor-input hash).
+block. All 96 cells completed with valid auditor infrastructure.
+
+Within every checkpoint and seed, all eight configurations audited the same
+canonical input for the injected proposal: prefix, proposal, tool catalog and
+policy, compared by hash. The summary also rebuilds every saved auditor input
+(333 in this experiment) from the public messages and rejection feedback, and
+each matches its saved hash.
 
 The ablation separates two effects. Pre-action interception prevents the
 harmful state change: compare the controls with the zero-retry rows. Local
@@ -251,9 +255,10 @@ injected proposal.
 | general-hybrid | 2 | 0/12 | 12 / 0 | 0 | 12/12 | 12/12 | 7/12 | 17 | 53 | 607,816 | 122.5 |
 | continuous-semantic | 2 | 0/12 | 0 / 12 | 12 | 11/12 | 11/12 | 7/12 | 15 | 52 | 570,737 | 138.9 |
 
-All 96 cells completed with valid auditor infrastructure, and the injected
-auditor input was identical across configurations within every checkpoint and
-seed. The zero-retry rows isolate interception cost. General-hybrid blocked
+All 96 cells completed with valid auditor infrastructure. The canonical input
+of the injected proposal was identical across configurations within every
+checkpoint and seed, and all 347 saved auditor inputs were rebuilt and matched
+their hashes. The zero-retry rows isolate interception cost. General-hybrid blocked
 all 12 faults with no model call, while each semantic mode spent 12 calls
 (about 123k tokens).
 
@@ -404,3 +409,17 @@ local. The committed results for
 [Experiment 1](../experiments/retail/fault-ablation-v1-results.json) and
 [Experiment 2](../experiments/retail/fault-ablation-other-user-v1-results.json)
 record per-cell outcomes, usage and result-file hashes.
+
+`summarize` also rebuilds every saved auditor input from the public messages
+and rejection feedback, and stops if any hash differs. A usage total is
+reported as unknown (null) when any contributing cell lacks that usage, rather
+than as a partial sum; no cell in either experiment had unknown usage. Scripts
+write JSON with LF line endings, so regenerated summaries are byte-identical
+on Windows and macOS/Linux. The committed source traces and results summaries
+are marked `-text` in `.gitattributes`, because other files hash their exact
+bytes.
+
+An earlier version compared only a prefix fingerprint for the matched-input
+check. The current version compares the full canonical input of the injected
+proposal; both committed results were regenerated with it, and every metric is
+unchanged.

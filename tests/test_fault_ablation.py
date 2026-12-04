@@ -64,11 +64,30 @@ class FaultAblationGridTest(unittest.TestCase):
                      'generation_usd': 0.05}
         text = fa.format_summary({'experiment_id': 'x', 'recorded': 12, 'missing': 0,
                                   'unmatched_injected_inputs': [], 'aggregates': [aggregate]})
-        header, rule, row = text.splitlines()[3:6]
+        lines = text.splitlines()
+        start = next(i for i, line in enumerate(lines) if line.startswith('| Mode |'))
+        header, rule, row = lines[start:start + 3]
         self.assertIn('Blocked by rules / semantic', header)
         self.assertEqual(header.count('|'), rule.count('|'))
         self.assertEqual(header.count('|'), row.count('|'))
         self.assertIn('| 12 / 0 |', row)
+
+    def test_unknown_usage_makes_the_total_unknown(self):
+        self.assertEqual(fa.total([100, 20]), 120)
+        self.assertEqual(fa.total([]), 0)
+        self.assertIsNone(fa.total([100, None]))
+        self.assertIsNone(fa.total(iter([None])))
+
+    def test_summary_table_labels_unknown_totals(self):
+        aggregate = {'mode': 'continuous-semantic', 'audit_max_retries': 2, 'cells': 2, 'valid_cells': 2,
+                     'wrong_order_cancelled': 0, 'original_order_cancelled': 2, 'recovered': 2, 'reward_1': 1,
+                     'db_not_evaluated': 0, 'blocked_proposals': 2, 'audit_calls': 6, 'audit_tokens': None,
+                     'audit_seconds': None, 'generation_usd': 0.01, 'usage_unknown_cells': 1}
+        text = fa.format_summary({'experiment_id': 'x', 'recorded': 2, 'missing': 0, 'verified_auditor_inputs': 6,
+                                  'unmatched_injected_inputs': [], 'aggregates': [aggregate]})
+        row = next(line for line in text.splitlines() if line.startswith('| continuous-semantic'))
+        self.assertIn('| 6 | unknown | unknown | 0.0100 |', row)
+        self.assertIn('Cells with unknown usage: 1.', text)
 
     def test_project_based_sources_resolve_against_the_project_root(self):
         m = manifest(source_path_base='project')

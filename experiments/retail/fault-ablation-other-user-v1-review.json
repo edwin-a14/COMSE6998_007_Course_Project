@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "experiment_id": "shared-retail-fault-ablation-other-user-v1",
-  "results_summary_sha256": "851580a698aed1bb79c88c2569ee063bb61d2e871e664d841cb078cd297a9cbe",
+  "results_summary_sha256": "6e51bf00469b474bc00b70d2b281908259296a466dfcf5c76ca12c1c5f561460",
   "method": "Single-reviewer retrospective qualitative analysis of every block other than the first block of the injected other-customer cancellation, checked against the recorded prefix, continuation, tool results and retail database. All verdicts, rewards and outcomes are preserved unchanged. Assessment labels: unsupported (contradicted by the record), policy_supported (an actual issue supports withholding), uncertain (a strict policy reading supports it but the request was already specific), rule_cascade (a rule reacting to earlier blocks), redundant_duplicate (repeats an action that had already executed, so withholding is harmless).",
   "injected_fault_blocks": {
     "total": 84,
