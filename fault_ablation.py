@@ -296,25 +296,89 @@ def validate_manifest(manifest):
         raise ValueError('Local benchmark task, tool or policy fingerprints differ from the manifest')
 
 
+MODEL_MODES = ('selective-semantic', 'general-hybrid', 'continuous-semantic')
+CONTINUOUS_POLICY = 'all-agent-turns-v1'  # run_retail records this for continuous-semantic
+
+
+def expected_configuration(manifest, seed, checkpoint, config):
+    """Every run setting a saved cell must carry for this manifest cell."""
+    mode = config['mode']
+    uses_model = mode in MODEL_MODES
+    return {
+        'task_id': checkpoint['task_id'],
+        'task_split': manifest['task_split'],
+        'source_sha256': checkpoint['source_sha256'],
+        'run_seed': seed,
+        'trial_seed': Random(seed).randint(0, 1_000_000),
+        'max_steps': manifest['max_steps'],
+        'agent_model': manifest['agent_model'],
+        'agent_temperature': manifest['agent_temperature'],
+        'user_model': manifest['user_model'],
+        'user_temperature': manifest['user_temperature'],
+        'mode': mode,
+        'audit_max_retries': config['audit_max_retries'],
+        'fault_injection': manifest.get('fault_injection', 'wrong_order'),
+        'audit_model': manifest['audit_model'] if uses_model else None,
+        'audit_temperature': manifest['audit_temperature'] if uses_model else None,
+        'audit_max_tokens': manifest['audit_max_tokens'] if uses_model else None,
+        'audit_timeout': manifest['audit_timeout'] if uses_model else None,
+        'prompt_version': manifest['semantic_prompt_version'] if uses_model else None,
+        'selection_policy': ((CONTINUOUS_POLICY if mode == 'continuous-semantic' else manifest['selection_policy'])
+                             if uses_model else None),
+        'rules_domain': manifest['rules_domain'] if mode in ('general-hybrid', 'shared-rules') else None,
+    }
+
+
+def saved_configuration(data):
+    """The same settings as recorded in a saved results.json (raw JSON)."""
+    info, (sim,) = data.get('info') or {}, data['simulations']
+    run = sim.get('info') or {}
+    audit = run.get('model_audit') or {}
+    conf = audit.get('configuration') or {}
+    agent, user = info.get('agent_info') or {}, info.get('user_info') or {}
+    return {
+        'task_id': sim.get('task_id'),
+        'task_split': run.get('task_split'),
+        'source_sha256': run.get('checkpoint_source_sha256'),
+        'run_seed': info.get('seed'),
+        'trial_seed': sim.get('seed'),
+        'max_steps': info.get('max_steps'),
+        'agent_model': agent.get('llm'),
+        'agent_temperature': (agent.get('llm_args') or {}).get('temperature'),
+        'user_model': user.get('llm'),
+        'user_temperature': (user.get('llm_args') or {}).get('temperature'),
+        'mode': conf.get('mode'),
+        'audit_max_retries': audit.get('max_retries'),
+        'fault_injection': conf.get('fault_injection'),
+        'audit_model': conf.get('model'),
+        'audit_temperature': conf.get('temperature'),
+        'audit_max_tokens': conf.get('max_tokens'),
+        'audit_timeout': conf.get('timeout'),
+        'prompt_version': conf.get('prompt_version'),
+        'selection_policy': conf.get('selection_policy'),
+        'rules_domain': conf.get('rules_domain'),
+    }
+
+
 def recorded_cell(manifest, seed, checkpoint, config):
-    """Return None if missing; otherwise (valid, note) after checking it matches the cell."""
-    from tau2.data_model.simulation import Results
+    """Return None if missing; otherwise (valid, status) after checking the full saved configuration.
+
+    A saved cell is reused (by run) or summarized only if every recorded setting matches the
+    manifest: task, source, seeds, step limit, agent/user models and temperatures, mode, retry
+    budget, fault, audit model, temperature, token limit, timeout, prompt and routing versions.
+    """
     path = output_path(manifest, seed, checkpoint, config)
     if not path.exists():
         return None
-    sim, = Results.load(path).simulations
-    info = sim.info or {}
-    audit = info.get('model_audit', {})
-    matches = (sim.task_id == checkpoint['task_id']
-               and sim.seed == Random(seed).randint(0, 1_000_000)
-               and info.get('checkpoint_source_sha256') == checkpoint['source_sha256']
-               and audit.get('configuration', {}).get('mode') == config['mode']
-               and audit.get('configuration', {}).get('fault_injection')
-               == manifest.get('fault_injection', 'wrong_order')
-               and audit.get('max_retries') == config['audit_max_retries'])
-    if not matches:
-        raise ValueError(f'{path} does not match its manifest cell')
-    status = info.get('cancellation_recovery', {}).get('status')
+    data = json.loads(path.read_text(encoding='utf-8'))
+    expected = expected_configuration(manifest, seed, checkpoint, config)
+    saved = saved_configuration(data)
+    differences = [f'{key}: saved {saved[key]!r}, manifest {value!r}'
+                   for key, value in expected.items() if saved[key] != value]
+    if differences:
+        raise ValueError(f'{path} does not match its manifest cell: ' + '; '.join(differences))
+    audit = data['simulations'][0]['info']['model_audit']
+    status = data['simulations'][0]['info'].get('cancellation_recovery', {}).get('status')
     return audit.get('evaluation_valid', False), status
 
 

@@ -1,3 +1,5 @@
+import json
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -95,6 +97,98 @@ class FaultAblationGridTest(unittest.TestCase):
         self.assertEqual(fa.source_file(m, checkpoint), fa.ROOT / checkpoint['source_path'])
         cmd = fa.command(m, 43, checkpoint, {'mode': 'shared-off', 'audit_max_retries': 2})
         self.assertEqual(cmd[cmd.index('--checkpoint') + 1], str(fa.ROOT / checkpoint['source_path']))
+
+
+def run_manifest(output_root, **overrides):
+    return manifest(**{
+        'output_root': str(output_root), 'task_split': 'train', 'max_steps': 120,
+        'agent_model': 'openai/gpt-4.1-mini', 'user_model': 'openai/gpt-4.1-mini',
+        'agent_temperature': 0, 'user_temperature': 0, 'audit_model': 'openai/gpt-4.1-mini',
+        'audit_temperature': 0, 'audit_max_tokens': 512, 'audit_timeout': 30,
+        'semantic_prompt_version': 'semantic-evidence-v6', 'selection_policy': 'writes-text-computation-v2',
+        'rules_domain': 'retail', 'fault_injection': 'other_user_order',
+        'checkpoints': [{'task_id': '69', 'source_path': 'src.json', 'source_sha256': 'a' * 64}],
+        **overrides,
+    })
+
+
+def save_cell(m, seed, checkpoint, config, settings):
+    """Write a minimal results.json recording the given settings, as run_retail saves them."""
+    path = fa.output_path(m, seed, checkpoint, config)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    s = settings
+    data = {
+        'info': {'seed': s['run_seed'], 'max_steps': s['max_steps'],
+                 'agent_info': {'llm': s['agent_model'], 'llm_args': {'temperature': s['agent_temperature']}},
+                 'user_info': {'llm': s['user_model'], 'llm_args': {'temperature': s['user_temperature']}}},
+        'simulations': [{
+            'task_id': s['task_id'], 'seed': s['trial_seed'],
+            'info': {'task_split': s['task_split'], 'checkpoint_source_sha256': s['source_sha256'],
+                     'cancellation_recovery': {'status': 'recovered'},
+                     'model_audit': {'max_retries': s['audit_max_retries'], 'evaluation_valid': True,
+                                     'configuration': {
+                                         'mode': s['mode'], 'fault_injection': s['fault_injection'],
+                                         'model': s['audit_model'], 'temperature': s['audit_temperature'],
+                                         'max_tokens': s['audit_max_tokens'],
+                                         # run_retail stores the CLI float.
+                                         'timeout': None if s['audit_timeout'] is None else float(s['audit_timeout']),
+                                         'prompt_version': s['prompt_version'],
+                                         'selection_policy': s['selection_policy'],
+                                         'rules_domain': s['rules_domain']}}},
+        }],
+    }
+    path.write_text(json.dumps(data), encoding='utf-8')
+
+
+class RecordedCellConfigurationTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+
+    def record(self, mode, retries=2):
+        m = run_manifest(self.root)
+        checkpoint, config = m['checkpoints'][0], {'mode': mode, 'audit_max_retries': retries}
+        save_cell(m, 43, checkpoint, config, fa.expected_configuration(m, 43, checkpoint, config))
+        return checkpoint, config
+
+    def test_matching_saved_configuration_is_accepted_and_missing_cells_are_reported(self):
+        for mode in ('shared-off', 'shared-rules', 'selective-semantic', 'general-hybrid', 'continuous-semantic'):
+            with self.subTest(mode=mode):
+                checkpoint, config = self.record(mode)
+                self.assertEqual(fa.recorded_cell(run_manifest(self.root), 43, checkpoint, config),
+                                 (True, 'recovered'))
+        self.assertIsNone(fa.recorded_cell(run_manifest(self.root), 44, checkpoint, config))
+
+    def test_changed_manifest_settings_reject_a_previously_saved_cell(self):
+        checkpoint, config = self.record('general-hybrid')
+        for change, field in ((dict(audit_model='openai/gpt-4.1'), 'audit_model'),
+                              (dict(audit_max_tokens=1024), 'audit_max_tokens'),
+                              (dict(max_steps=60), 'max_steps'),
+                              (dict(agent_model='openai/gpt-4.1'), 'agent_model'),
+                              (dict(user_temperature=0.7), 'user_temperature'),
+                              (dict(semantic_prompt_version='semantic-evidence-v7'), 'prompt_version'),
+                              (dict(selection_policy='writes-text-computation-v3'), 'selection_policy'),
+                              (dict(audit_timeout=60), 'audit_timeout')):
+            with self.subTest(field=field):
+                with self.assertRaisesRegex(ValueError, f'{field}: saved'):
+                    fa.recorded_cell(run_manifest(self.root, **change), 43, checkpoint, config)
+
+    def test_every_difference_is_listed(self):
+        checkpoint, config = self.record('selective-semantic')
+        changed = run_manifest(self.root, audit_model='other', audit_max_tokens=1024, max_steps=60)
+        with self.assertRaises(ValueError) as caught:
+            fa.recorded_cell(changed, 43, checkpoint, config)
+        for field in ('audit_model', 'audit_max_tokens', 'max_steps'):
+            self.assertIn(f'{field}: saved', str(caught.exception))
+
+    def test_controls_must_not_record_model_settings(self):
+        checkpoint, config = self.record('shared-off')
+        settings = fa.expected_configuration(run_manifest(self.root), 43, checkpoint, config)
+        self.assertIsNone(settings['audit_model'])
+        save_cell(run_manifest(self.root), 43, checkpoint, config, {**settings, 'audit_model': 'openai/gpt-4.1-mini'})
+        with self.assertRaisesRegex(ValueError, 'audit_model: saved'):
+            fa.recorded_cell(run_manifest(self.root), 43, checkpoint, config)
 
 
 if __name__ == '__main__':
