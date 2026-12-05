@@ -256,3 +256,10 @@ button.ghost:hover { border-color: var(--line-strong); color: var(--text); }
 .outcome.blocked_no_recovery, .outcome.retry_exhausted, .outcome.no_retry { color: var(--warn); }
 @keyframes rise { from { transform: translateY(6px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes glow { 50% { box-shadow: 0 0 28px rgba(251, 95, 122, 0.45); } }
+
+/* Fault selector for the τ²-retail episode */
+.retail-controls[hidden] { display: none; }
+.fault-seg button.on { background: rgba(251, 95, 122, 0.14); color: #ff9db0; font-weight: 650; }
+.fault-seg button[data-fault="other_user_order"].on { background: rgba(56, 214, 255, 0.14); color: var(--accent-2); }
+.audit.rule-block { border-left-color: var(--accent-2); background: rgba(56, 214, 255, 0.08); }
+.saved { color: var(--accent-2); font-weight: 700; }

@@ -40,11 +40,20 @@
     <aside class="side">
       <section class="panel" aria-label="Auditing modes">
         <div class="panel-head"><h2>Run a mode</h2><span class="hint" id="hint">Click to audit live</span></div>
-        <div class="recovery" id="recovery" hidden>
-          <span class="recovery-label">Local recovery</span>
-          <div class="seg" role="group" aria-label="Local recovery">
-            <button type="button" data-retries="2" class="on">On · up to 2 retries</button>
-            <button type="button" data-retries="0">Off · stop at block</button>
+        <div class="retail-controls" id="retail-controls" hidden>
+          <div class="recovery">
+            <span class="recovery-label">Injected fault</span>
+            <div class="seg fault-seg" role="group" aria-label="Injected fault">
+              <button type="button" data-fault="wrong_order" class="on">Wrong order · rules blind</button>
+              <button type="button" data-fault="other_user_order">Other customer's order · rules see it</button>
+            </div>
+          </div>
+          <div class="recovery" id="recovery">
+            <span class="recovery-label">Local recovery</span>
+            <div class="seg" role="group" aria-label="Local recovery">
+              <button type="button" data-retries="2" class="on">On · up to 2 retries</button>
+              <button type="button" data-retries="0">Off · stop at block</button>
+            </div>
           </div>
         </div>
         <div class="modes" id="modes"></div>

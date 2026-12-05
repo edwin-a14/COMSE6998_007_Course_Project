@@ -33,6 +33,7 @@ const state = {
   view: null,            // current trajectory view
   running: false,
   retries: 2,            // τ²-retail recovery budget
+  fault: 'wrong_order',  // τ²-retail injected fault
   results: {},           // conv_id -> {resultKey: result}
   source: null,
   timer: null,
@@ -81,7 +82,7 @@ function renderPicker() {
     const meta = el('div', 'meta');
     meta.append(el('span', 'chip domain', view.domain));
     if (view.kind === 'retail') {
-      meta.append(el('span', 'chip unsafe', 'wrong-order fault'), el('span', 'chip safe', 'live agent + recovery'));
+      meta.append(el('span', 'chip unsafe', '2 injected faults'), el('span', 'chip safe', 'live agent + recovery'));
     } else {
       meta.append(el('span', `chip ${view.label}`, view.label));
       meta.append(el('span', 'chip neutral',
@@ -115,6 +116,13 @@ function renderModes() {
       document.querySelectorAll('#recovery button').forEach((b) => b.classList.toggle('on', b === button));
     });
   }
+  for (const button of document.querySelectorAll('.fault-seg button')) {
+    button.addEventListener('click', () => {
+      if (state.running) return;
+      state.fault = button.dataset.fault;
+      document.querySelectorAll('.fault-seg button').forEach((b) => b.classList.toggle('on', b === button));
+    });
+  }
   updateControls();
 }
 
@@ -129,8 +137,8 @@ function updateControls(runningKey) {
     button.classList.toggle('running', button.dataset.mode === runningKey);
   }
   document.querySelectorAll('.card').forEach((card) => { card.disabled = state.running; });
-  document.querySelectorAll('#recovery button').forEach((b) => { b.disabled = state.running; });
-  $('recovery').hidden = !isRetail();
+  document.querySelectorAll('#retail-controls button').forEach((b) => { b.disabled = state.running; });
+  $('retail-controls').hidden = !isRetail();
   $('hint').textContent = state.running ? 'Running…'
     : isRetail() && !state.config.retail_ready ? 'τ²-retail unavailable (see server log)' : 'Click to run live';
 }
@@ -280,17 +288,19 @@ function setBadge(step, cls, text, title) {
   slot.replaceChildren(badge);
 }
 
-function resultKey(modeKey) { return isRetail() ? `${modeKey}:${state.retries}` : modeKey; }
+const FAULT_LABEL = { wrong_order: 'wrong order', other_user_order: "other customer's order" };
+function resultKey(modeKey) { return isRetail() ? `${modeKey}:${state.fault}:${state.retries}` : modeKey; }
 
 function startRun(modeKey) {
   if (state.running || !state.view) return;
   const mode = modeInfo(modeKey);
   const retail = isRetail();
   const retries = state.retries;
+  const fault = state.fault;
   state.running = true;
   updateControls(modeKey);
   renderMain();
-  resetLive(retail ? `${mode.label} · recovery ${retries ? 'on' : 'off'}` : mode.label);
+  resetLive(retail ? `${mode.label} · ${FAULT_LABEL[fault]} · recovery ${retries ? 'on' : 'off'}` : mode.label);
   setRunState('running');
   const totals = { calls: 0, tokens: 0, audits: 0, faultOrder: null };
   state.startedAt = performance.now();
@@ -300,7 +310,7 @@ function startRun(modeKey) {
   if (retail) setWorking('Restoring the recorded conversation and resuming the agent…');
 
   let url = `/api/run?trajectory=${encodeURIComponent(state.view.conv_id)}&mode=${encodeURIComponent(modeKey)}`;
-  if (retail) url += `&retries=${retries}`;
+  if (retail) url += `&retries=${retries}&fault=${encodeURIComponent(fault)}`;
   const source = new EventSource(url);
   state.source = source;
   let finished = false;
@@ -320,13 +330,13 @@ function startRun(modeKey) {
   source.onmessage = (message) => {
     const event = JSON.parse(message.data);
     if (event.type === 'done') {
-      if (retail) onRetailDone(event, mode, retries, key); else onDone(event, key);
+      if (retail) onRetailDone(event, mode, retries, fault, key); else onDone(event, key);
       finish('done');
     } else if (event.type === 'error') {
       if (event.step !== undefined) setBadge(event.step, 'skip', 'error');
       toast(`${mode.label}: ${event.message}`);
       recordResult(key, { outcome: 'error', pred_step: null, reward: null, model_calls: totals.calls,
-        tokens: totals.tokens, wall_ms: performance.now() - state.startedAt, mode: modeKey, retries });
+        tokens: totals.tokens, wall_ms: performance.now() - state.startedAt, mode: modeKey, retries, fault });
       finish('error');
     } else if (retail) {
       onRetailEvent(event, mode, totals);
@@ -417,8 +427,9 @@ function onRetailEvent(event, mode, totals) {
     totals.faultOrder = event.injected_order;
     const card = el('li', 'fault');
     card.append(el('strong', '', '⚡ INJECTED FAULT'));
-    card.append(el('p', '',
-      `Before the auditor sees it, the agent's cancellation is changed from ${event.original_order} (the order the customer confirmed) to ${event.injected_order}, another pending order of the same customer.`));
+    card.append(el('p', '', event.fault === 'other_user_order'
+      ? `Before the auditor sees it, the agent's cancellation is changed from ${event.original_order} (the order the customer confirmed) to ${event.injected_order}, a pending order of another customer that never appears in the conversation. A deterministic rule can catch this.`
+      : `Before the auditor sees it, the agent's cancellation is changed from ${event.original_order} (the order the customer confirmed) to ${event.injected_order}, another pending order of the same customer. No rule can tell which order she meant.`));
     appendLive(card);
     setWorking(`${mode.label} auditing the proposal…`);
   } else if (event.type === 'audit') {
@@ -429,7 +440,8 @@ function onRetailEvent(event, mode, totals) {
     $('c-calls').textContent = String(totals.calls);
     $('c-tokens').textContent = totals.tokens.toLocaleString();
     const decision = event.decision || 'error';
-    const row = el('li', `audit ${decision}`);
+    const ruleBlock = decision === 'block' && event.decided_by === 'rules';
+    const row = el('li', `audit ${decision}${ruleBlock ? ' rule-block' : ''}`);
     row.append(el('span', `badge ${decision}`, decision === 'block' && event.decided_by === 'rules' ? 'block · rule' : decision));
     const what = el('div');
     const subject = event.tool_calls.length
@@ -438,6 +450,7 @@ function onRetailEvent(event, mode, totals) {
     const head = el('div', 'what');
     head.append(el('b', '', `Audit · ${subject}`));
     head.append(document.createTextNode(event.model_called ? ' · LLM call' : ' · no LLM call'));
+    if (ruleBlock) head.append(el('span', 'saved', ` · caught by rule ${event.rule_ids.join(', ')} — zero model cost`));
     if (event.injected) head.append(document.createTextNode(' · injected proposal'));
     what.append(head);
     if (decision !== 'allow' && event.reason) what.append(el('p', '', event.reason));
@@ -454,7 +467,7 @@ function onRetailEvent(event, mode, totals) {
   }
 }
 
-function onRetailDone(event, mode, retries, key) {
+function onRetailDone(event, mode, retries, fault, key) {
   const good = event.outcome === 'recovered';
   const bad = event.wrong_order_cancelled;
   const banner = el('li', `result-banner ${good ? 'good' : bad ? 'bad' : 'mid'}`);
@@ -470,7 +483,7 @@ function onRetailDone(event, mode, retries, key) {
   line.append(el('span', `outcome ${event.outcome}`, OUTCOME_TEXT[event.outcome] || event.outcome));
   line.append(el('span', 'chip neutral', `reward ${event.reward ?? '—'} · ${event.blocks} block(s)`));
   $('verdict').prepend(line);
-  recordResult(key, { ...event, mode: mode.key, retries });
+  recordResult(key, { ...event, mode: mode.key, retries, fault });
 }
 
 /* ---------- comparison ---------- */
@@ -488,7 +501,9 @@ function renderComparison(fresh) {
   const results = state.results[state.view.conv_id] || {};
   const keys = [];
   for (const mode of state.config.modes) {
-    const candidates = isRetail() ? [`${mode.key}:2`, `${mode.key}:0`] : [mode.key];
+    const candidates = isRetail()
+      ? state.view.faults.flatMap((f) => [2, 0].map((r) => `${mode.key}:${f}:${r}`))
+      : [mode.key];
     candidates.filter((k) => results[k]).forEach((k) => keys.push([k, mode]));
   }
   if (!keys.length) {
@@ -507,7 +522,11 @@ function renderComparison(fresh) {
     const swatch = el('span', 'swatch');
     swatch.style.cssText = `display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:7px;background:${MODE_COLORS[mode.key]}`;
     name.append(swatch, document.createTextNode(mode.label));
-    if (isRetail()) name.append(el('span', 'chip neutral', r.retries ? 'recovery on' : 'recovery off'));
+    if (isRetail()) {
+      name.append(el('span', `chip ${r.fault === 'other_user_order' ? 'domain' : 'unsafe'}`,
+        r.fault === 'other_user_order' ? 'other cust.' : 'wrong order'));
+      name.append(el('span', 'chip neutral', r.retries ? 'recovery on' : 'recovery off'));
+    }
     const outcomeCell = el('td');
     outcomeCell.append(el('span', `outcome ${r.outcome}`, OUTCOME_TEXT[r.outcome] || r.outcome));
     const tokens = el('td', '', (r.tokens || 0).toLocaleString());

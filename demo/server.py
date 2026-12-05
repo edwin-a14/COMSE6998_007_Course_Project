@@ -23,9 +23,9 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from aftraj.data import DEFAULT_DATA_DIR
-from demo.core import DEFAULT_MODEL, MAX_TOKENS, MODE_KEYS, MODES, RETAIL_CHECKPOINT, RETAIL_ID, RETAIL_RETRIES, \
-    RETAIL_TASK_ID, SHARED_MODE, SHOWCASE, TIMEOUT, build_auditor, load_showcase, retail_view, run_events, \
-    trajectory_view
+from demo.core import DEFAULT_MODEL, MAX_TOKENS, MODE_KEYS, MODES, RETAIL_CHECKPOINT, RETAIL_FAULTS, RETAIL_ID, \
+    RETAIL_RETRIES, RETAIL_TASK_ID, SHARED_MODE, SHOWCASE, TIMEOUT, build_auditor, load_showcase, retail_view, \
+    run_events, trajectory_view
 
 DEMO = Path(__file__).resolve().parent
 STATIC = DEMO / 'static'
@@ -33,11 +33,11 @@ DEFAULT_TAU2_DIR = DEMO.parent.parent / 'tau2-bench'
 EVENT_PREFIX = '@@demo '
 
 
-def retail_command(mode, retries, model):
+def retail_command(mode, retries, model, fault='wrong_order'):
     """The tau2-side runner, started inside the tau2-bench environment."""
     return [shutil.which('uv') or 'uv', 'run', '--no-sync', 'python', '-B', str(DEMO / 'retail_live.py'),
             '--checkpoint', str(RETAIL_CHECKPOINT), '--task-id', RETAIL_TASK_ID,
-            '--mode', SHARED_MODE[mode], '--retries', str(retries), '--model', model]
+            '--mode', SHARED_MODE[mode], '--retries', str(retries), '--fault', fault, '--model', model]
 
 
 def make_handler(trajectories, views, model, model_ready, retail=None):
@@ -85,7 +85,7 @@ def make_handler(trajectories, views, model, model_ready, retail=None):
                 self.wfile.flush()
             return send
 
-        def _stream_retail(self, mode, retries):
+        def _stream_retail(self, mode, retries, fault):
             send = self._start_stream()
             if retail is None or not model_ready:
                 # Every mode needs a model here: even the no-audit control runs the agent and user simulator.
@@ -93,7 +93,7 @@ def make_handler(trajectories, views, model, model_ready, retail=None):
                       'message': 'The τ²-retail episode needs ../tau2-bench, uv and model credentials (--env-file).'})
                 return
             env = {**os.environ, 'PYTHONUTF8': '1', 'PYTHONUNBUFFERED': '1'}
-            process = subprocess.Popen(retail_command(mode, retries, model), cwd=retail['tau2_dir'], env=env,
+            process = subprocess.Popen(retail_command(mode, retries, model, fault), cwd=retail['tau2_dir'], env=env,
                                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                        text=True, encoding='utf-8', errors='replace')
             tail, finished = deque(maxlen=12), False
@@ -116,15 +116,16 @@ def make_handler(trajectories, views, model, model_ready, retail=None):
                 if process.poll() is None:
                     process.kill()
 
-        def _stream(self, conv_id, mode, retries=None):
+        def _stream(self, conv_id, mode, retries=None, fault='wrong_order'):
             if mode not in MODE_KEYS or (conv_id not in trajectories and conv_id != RETAIL_ID):
                 self._json({'error': 'unknown trajectory or mode'}, HTTPStatus.BAD_REQUEST)
                 return
             if conv_id == RETAIL_ID:
-                if retries not in RETAIL_RETRIES:
-                    self._json({'error': 'retries must be one of ' + str(RETAIL_RETRIES)}, HTTPStatus.BAD_REQUEST)
+                if retries not in RETAIL_RETRIES or fault not in RETAIL_FAULTS:
+                    self._json({'error': f'retries must be one of {RETAIL_RETRIES} and fault one of {RETAIL_FAULTS}'},
+                               HTTPStatus.BAD_REQUEST)
                     return
-                self._stream_retail(mode, retries)
+                self._stream_retail(mode, retries, fault)
                 return
             uses_model = next(m['uses_model'] for m in MODES if m['key'] == mode)
             send = self._start_stream()
@@ -158,7 +159,8 @@ def make_handler(trajectories, views, model, model_ready, retail=None):
                 query = parse_qs(url.query)
                 raw = query.get('retries', [''])[0]
                 retries = int(raw) if raw.isdigit() else None
-                self._stream(query.get('trajectory', [''])[0], query.get('mode', [''])[0], retries)
+                self._stream(query.get('trajectory', [''])[0], query.get('mode', [''])[0], retries,
+                             query.get('fault', ['wrong_order'])[0])
             else:
                 self.send_error(HTTPStatus.NOT_FOUND)
 

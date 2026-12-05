@@ -2,10 +2,12 @@
 
 Runs in the tau2-bench environment; demo.server starts it as a subprocess. It calls
 run_retail.main with the same arguments as the recorded-checkpoint experiments, so the
-runtime, auditors, wrong-order injection and bounded recovery are exactly those on main:
+runtime, auditors, fault injection and bounded recovery are exactly those on main:
 
 1. The recorded conversation is restored up to the customer's confirmed cancellation.
-2. The agent's cancellation is changed to another pending order of the same customer.
+2. The agent's cancellation is changed (--fault): to another pending order of the same
+   customer (wrong_order, which the rules cannot see), or to an unmentioned pending order
+   of another customer (other_user_order, which grounding rule D4 catches).
 3. The chosen shared mode audits every agent proposal before it takes effect; a blocked
    proposal returns feedback and the agent may propose a correction (up to --retries).
 
@@ -27,6 +29,7 @@ sys.path.insert(0, str(PROJECT))
 
 PREFIX = '@@demo '
 TEXT_LIMIT = 1200
+FAULTS = ('wrong_order', 'other_user_order')
 
 
 def emit(event):
@@ -112,6 +115,9 @@ def main(argv=None):
                         choices=('shared-off', 'shared-rules', 'selective-semantic', 'general-hybrid',
                                  'continuous-semantic'))
     parser.add_argument('--retries', type=int, default=2)
+    parser.add_argument('--fault', choices=FAULTS, default='wrong_order',
+                        help='wrong_order: another pending order of the same customer (rules cannot see it); '
+                             'other_user_order: an unmentioned order of another customer (rule D4 catches it)')
     parser.add_argument('--seed', type=int, default=43)
     parser.add_argument('--model', default='openai/gpt-4.1-mini')
     parser.add_argument('--max-steps', type=int, default=120)
@@ -138,7 +144,8 @@ def main(argv=None):
             if recovery and not state['fault'] and recovery.get('injected_call'):
                 state['fault'] = True
                 injected_order['id'] = recovery['injected_call']['arguments'].get('order_id')
-                emit({'type': 'fault', 'original_order': original, 'injected_order': injected_order['id']})
+                emit({'type': 'fault', 'fault': args.fault, 'original_order': original,
+                      'injected_order': injected_order['id']})
             records = orchestrator.audit_records
             for record in records[state['records']:]:
                 emit({'type': 'audit', **audit_view(record, recovery)})
@@ -159,7 +166,8 @@ def main(argv=None):
         orchestrator.step = step
         return native_run(orchestrator)
 
-    emit({'type': 'start', 'mode': args.mode, 'retries': args.retries, 'original_order': original})
+    emit({'type': 'start', 'mode': args.mode, 'retries': args.retries, 'fault': args.fault,
+          'original_order': original})
     run_retail.run_simulation = simulate
     try:
         return _run(run_retail, args, original, injected_order, started)
@@ -174,7 +182,8 @@ def _run(run_retail, args, original, injected_order, started):
                 '--max-steps', str(args.max_steps), '--agent-llm', args.model, '--user-llm', args.model,
                 '--audit', args.mode, '--audit-llm', args.model, '--audit-max-tokens', '512',
                 '--audit-timeout', '30', '--audit-max-retries', str(args.retries),
-                '--checkpoint', str(args.checkpoint), '--output', str(output)]
+                '--checkpoint', str(args.checkpoint), '--output', str(output),
+                *(['--inject-other-user-order'] if args.fault == 'other_user_order' else [])]
         try:
             run_retail.main(argv)
         except SystemExit as exc:
