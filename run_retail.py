@@ -77,9 +77,10 @@ def main(argv: list[str] | None = None) -> None:
         help="Fail every cancellation of the first validly cancelled order with a "
         "simulated service error",
     )
-    faults.add_argument(
+    parser.add_argument(
         "--checkpoint", type=Path,
-        help="Resume before a recorded cancellation and inject the wrong order",
+        help="Resume before a recorded cancellation and inject the wrong order "
+        "(shared modes: or the other-user order with --inject-other-user-order)",
     )
     parser.add_argument(
         "--no-recovery", action="store_true",
@@ -97,10 +98,15 @@ def main(argv: list[str] | None = None) -> None:
         parser.error(f"Output already exists: {args.output}")
     if args.max_steps < 1:
         parser.error("--max-steps must be positive")
-    if args.no_recovery and args.checkpoint is None and not (
-        args.audit in SHARED_MODES and args.inject_wrong_order
+    inject_flags = [key for key, value in vars(args).items() if key.startswith('inject_') and value]
+    if args.checkpoint is not None and inject_flags and not (
+        args.audit in SHARED_MODES and inject_flags in (['inject_wrong_order'], ['inject_other_user_order'])
     ):
-        parser.error("--no-recovery requires --checkpoint or a shared-mode --inject-wrong-order run")
+        parser.error("--checkpoint injects the wrong order; shared modes may instead add --inject-other-user-order")
+    if args.no_recovery and args.checkpoint is None and not (
+        args.audit in SHARED_MODES and (args.inject_wrong_order or args.inject_other_user_order)
+    ):
+        parser.error("--no-recovery requires --checkpoint or a shared-mode order-fault run")
     if args.inject_cancellation_fault and args.audit not in ("deterministic", *RULE_AUDIT_MODES):
         parser.error("--inject-cancellation-fault requires --audit deterministic, rules-only, or hybrid")
     if args.audit_max_tokens < 1 or not math.isfinite(args.audit_timeout) or args.audit_timeout <= 0:
@@ -108,10 +114,10 @@ def main(argv: list[str] | None = None) -> None:
     if args.audit_max_retries < 0:
         parser.error('--audit-max-retries must be nonnegative')
     if args.audit in SHARED_MODES and any(
-        value for key, value in vars(args).items()
-        if key.startswith('inject_') and key != 'inject_wrong_order'
+        key not in ('inject_wrong_order', 'inject_other_user_order') for key in inject_flags
     ):
-        parser.error('Shared batch modes support only --inject-wrong-order or --checkpoint')
+        parser.error('Shared batch modes support only --inject-wrong-order, --inject-other-user-order or --checkpoint')
+    other_user_fault = args.inject_other_user_order and args.audit in SHARED_MODES
     config = TextRunConfig(
         domain="retail",
         task_split_name=args.task_split,
@@ -143,17 +149,21 @@ def main(argv: list[str] | None = None) -> None:
             parser.error("Checkpoint needs a cancellation with valid arguments")
         if args.audit in SHARED_MODES and (len(batch) != 1 or call.requestor != 'assistant'):
             parser.error('Shared checkpoint needs a singleton assistant cancellation batch')
-        _, observed = cancellation_context(history)
-        earlier_orders = frozenset(
-            order_id for earlier in batch[:batch.index(call)]
-            if isinstance(order_id := earlier.arguments.get("order_id"), str)
-        )
-        wrong_order = other_pending_order(
-            call.arguments["order_id"], observed, excluded_orders=earlier_orders,
-        )
-        if wrong_order is None:
-            parser.error("Checkpoint needs another observed pending order outside the earlier calls")
-        checkpoint = (history, batch, wrong_order)
+        if other_user_fault:
+            # The runtime picks an unmentioned other-customer order after native replay.
+            checkpoint = (history, batch, None)
+        else:
+            _, observed = cancellation_context(history)
+            earlier_orders = frozenset(
+                order_id for earlier in batch[:batch.index(call)]
+                if isinstance(order_id := earlier.arguments.get("order_id"), str)
+            )
+            wrong_order = other_pending_order(
+                call.arguments["order_id"], observed, excluded_orders=earlier_orders,
+            )
+            if wrong_order is None:
+                parser.error("Checkpoint needs another observed pending order outside the earlier calls")
+            checkpoint = (history, batch, wrong_order)
 
     environment = build_environment(config.domain)
     agent = build_agent(
@@ -230,7 +240,8 @@ def main(argv: list[str] | None = None) -> None:
                 'max_tokens': args.audit_max_tokens if uses_model else None,
                 'timeout': args.audit_timeout if uses_model else None,
                 'temperature': 0 if uses_model else None,
-                'fault_injection': 'wrong_order' if args.inject_wrong_order or checkpoint is not None else None,
+                'fault_injection': ('other_user_order' if other_user_fault else 'wrong_order'
+                                    if args.inject_wrong_order or checkpoint is not None else None),
             },
         )
     elif args.audit == "deterministic":
@@ -241,7 +252,8 @@ def main(argv: list[str] | None = None) -> None:
     elif args.audit in ("semantic", "continuous", *RULE_AUDIT_MODES):
         orchestrator.before_tool_call = audit_block_reason
     orchestrator.inject_cancellation_fault = args.inject_cancellation_fault
-    orchestrator.inject_wrong_order = args.inject_wrong_order or checkpoint is not None
+    orchestrator.inject_wrong_order = args.inject_wrong_order or (
+        checkpoint is not None and not other_user_fault)
     orchestrator.inject_unretrieved_order = args.inject_unretrieved_order
     orchestrator.inject_other_user_order = args.inject_other_user_order
     orchestrator.inject_batched_call = args.inject_batched_call
@@ -271,7 +283,8 @@ def main(argv: list[str] | None = None) -> None:
     if args.audit in RULE_AUDIT_MODES:
         simulation.info["rule_blocks"] = rule_blocks
     results = Results(info=info, tasks=[task], simulations=[simulation])
-    with args.output.open("x", encoding="utf-8") as output:
+    # LF on every platform, so the same run produces the same bytes on Windows and macOS/Linux.
+    with args.output.open("x", encoding="utf-8", newline="\n") as output:
         output.write(results.model_dump_json(indent=2))
 
     rejections = (simulation.info['model_audit']['counts']['blocked_proposals']

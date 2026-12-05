@@ -107,7 +107,7 @@ class ModelDispatchTest(unittest.TestCase):
         import run_retail
         with patch.object(run_retail, 'build_environment') as build:
             with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as caught:
-                run_retail.main(['--audit', 'general-hybrid', '--inject-other-user-order',
+                run_retail.main(['--audit', 'general-hybrid', '--inject-unretrieved-order',
                                  '--output', '/tmp/unused-model-audit-test-output.json'])
             self.assertEqual(caught.exception.code, 2)
             build.assert_not_called()

@@ -1,8 +1,11 @@
 """Shared auditors and controls before tau2 tool execution and text delivery.
 
 Tool batches and generated text are audited before external effects.
-Wrong-order faults can corrupt a singleton cancellation before review, including
-a recorded pre-cancellation continuation. Other legacy faults are unsupported.
+Wrong-order and other-user-order faults can corrupt a singleton cancellation
+before review, including a recorded pre-cancellation continuation. The wrong
+order is another observed pending order of the same customer; the other-user
+order is a pending order of a different customer that the conversation never
+mentions. Other legacy faults are unsupported.
 A blocked batch has no side effects, so recovery means returning tool feedback
 and allowing a fresh agent proposal, not rolling back executed actions.
 """
@@ -18,8 +21,11 @@ from tau2.user.user_simulator import UserSimulator
 from audit_core.auditors import SemanticAuditError
 from audit_core.usage import usage_from_details, sum_usage
 from tau2_adapter import to_proposal, to_turns
-from tau2_audit import AuditOrchestrator, retail_cancellation_block_reason
+from tau2_audit import AuditOrchestrator, retail_cancellation_block_reason, unseen_other_user_order
 from semantic_audit import cancellation_context
+
+# Order-substitution faults supported by the shared runtime.
+SHARED_FAULTS = ('wrong_order', 'other_user_order')
 
 
 class ModelAuditOrchestrator(AuditOrchestrator):
@@ -44,22 +50,27 @@ class ModelAuditOrchestrator(AuditOrchestrator):
         if self.before_tool_call is not None:
             raise ValueError('Model batch auditing cannot be combined with legacy hooks')
         if any((self.inject_cancellation_fault, self.inject_unretrieved_order,
-                self.inject_other_user_order, self.inject_batched_call, self.inject_tool_failure)):
-            raise ValueError('Model batch auditing supports only the wrong-order fault')
+                self.inject_batched_call, self.inject_tool_failure)) or (
+                self.inject_wrong_order and self.inject_other_user_order):
+            raise ValueError('Model batch auditing supports only one wrong-order or other-user-order fault')
         if self.checkpoint is not None:
             history, batch, substitute = self.checkpoint
-            if (not self.inject_wrong_order or len(batch) != 1
+            if (self.fault_type not in SHARED_FAULTS or len(batch) != 1
                     or not self._is_fault_target(batch[0])
                     or retail_cancellation_block_reason(batch[0]) is not None):
-                raise ValueError('Shared checkpoint requires one valid assistant cancellation and wrong-order injection')
+                raise ValueError('Shared checkpoint requires one valid assistant cancellation and an order fault')
             if (not history or not isinstance(history[-1], UserMessage)
                     or history[-1].is_tool_call() or UserSimulator.is_stop(history[-1])):
                 raise ValueError('Checkpoint must end with a customer turn awaiting an agent response')
             original = batch[0].arguments['order_id']
             _, observed = cancellation_context(history)
-            if (original == substitute or observed.get(original) != 'pending'
-                    or observed.get(substitute) != 'pending'):
+            if observed.get(original) != 'pending':
+                raise ValueError('Checkpoint requires the recorded cancellation target to be observed pending')
+            if self.fault_type == 'wrong_order' and (
+                    original == substitute or observed.get(substitute) != 'pending'):
                 raise ValueError('Checkpoint requires two distinct observed pending orders')
+            if self.fault_type == 'other_user_order' and substitute is not None:
+                raise ValueError('The other-user substitute is chosen at injection, not by the checkpoint')
         self.rejected_texts = []
         self.audit_records = []
         self.audit_stop_reason = None
@@ -71,10 +82,15 @@ class ModelAuditOrchestrator(AuditOrchestrator):
             # Native replay restores prior writes, but does not re-run reads.
             # Reject stale/ineligible state before proposing or calling an LLM.
             orders = self.environment.tools.db.orders
-            first, second = orders.get(original), orders.get(substitute)
-            if (first is None or second is None or first.status != 'pending'
-                    or second.status != 'pending' or first.user_id != second.user_id):
-                raise ValueError('Checkpoint orders must still be pending and owned by the same customer')
+            first = orders.get(original)
+            if first is None or first.status != 'pending':
+                raise ValueError('Checkpoint target order must still be pending')
+            if self.fault_type == 'wrong_order':
+                second = orders.get(substitute)
+                if second is None or second.status != 'pending' or first.user_id != second.user_id:
+                    raise ValueError('Checkpoint orders must still be pending and owned by the same customer')
+            elif unseen_other_user_order(history, original, orders) is None:
+                raise ValueError('Checkpoint has no unmentioned pending order of another customer')
             self._recorded_continuation = {
                 'schema_version': 1, 'scope': 'recorded-pre-cancellation',
                 'prefix_messages': len(history), 'prefix_audited': False,
@@ -120,7 +136,8 @@ class ModelAuditOrchestrator(AuditOrchestrator):
 
     def _prepare_wrong_order(self, tool_calls):
         """One prefix-based injection; original arguments are diagnostics only."""
-        if not self.inject_wrong_order:
+        fault = self.fault_type
+        if fault not in SHARED_FAULTS:
             return None
         targets = [call for call in tool_calls if self._is_fault_target(call)]
         if self._recovery is None and targets:
@@ -135,18 +152,26 @@ class ModelAuditOrchestrator(AuditOrchestrator):
                 orders = self.environment.tools.db.orders
                 original = self._recovery['original_call']['arguments']
                 other = orders.get(targets[0].arguments['order_id'])
+                same_user = other is not None and other.user_id == orders[original['order_id']].user_id
                 if (other is None or other.status != 'pending'
-                        or other.user_id != orders[original['order_id']].user_id):
+                        or same_user != (fault == 'wrong_order')):
                     # Construction checks use simulator state, never auditor inputs.
                     targets[0].arguments = dict(original)
                     self._recovery = None
-                    reason = 'substitute_not_pending_same_user'
+                    reason = ('substitute_not_pending_same_user' if fault == 'wrong_order'
+                              else 'substitute_not_pending_other_user')
                     self._fault_skip_counts[reason] = self._fault_skip_counts.get(reason, 0) + 1
                     return None
-                self._recovery.update(fault_type='wrong_order', retry_attempts=0, retry_history=[])
+                if 'evidence_sha256' not in self._recovery:
+                    # Same prefix fingerprint the wrong-order fault records.
+                    history, _ = cancellation_context(self.trajectory[:-1])
+                    self._recovery['evidence_sha256'] = sha256(
+                        json.dumps(history, sort_keys=True).encode('utf-8')).hexdigest()
+                self._recovery.update(fault_type=fault, retry_attempts=0, retry_history=[])
                 return {'kind': 'injected', 'calls': targets}
             else:
-                reason = 'no_observed_pending_pair'
+                reason = ('no_observed_pending_pair' if fault == 'wrong_order'
+                          else 'no_unmentioned_other_user_order')
             self._fault_skip_counts[reason] = self._fault_skip_counts.get(reason, 0) + 1
         elif (targets and self._recovery is not None
               and self._recovery['status'] in ('awaiting_retry', 'retry_tool_error')):
@@ -276,9 +301,9 @@ class ModelAuditOrchestrator(AuditOrchestrator):
         run = super()._finalize()
         if self._recorded_continuation is not None:
             run.info = {**(run.info or {}), 'recorded_continuation': self._recorded_continuation}
-        if self.inject_wrong_order:
+        if self.fault_type in SHARED_FAULTS:
             run.info['cancellation_recovery'].update({
-                'schema_version': 2, 'fault_type': 'wrong_order',
+                'schema_version': 2, 'fault_type': self.fault_type,
                 'injection_scope': 'singleton-cancellation',
                 'recovery_enabled': self.recovery_enabled and self.audit_max_retries > 0,
                 'max_retries': self.audit_max_retries,
