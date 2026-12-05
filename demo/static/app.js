@@ -518,14 +518,18 @@ function renderComparison(fresh) {
   for (const [key, mode] of keys) {
     const r = results[key];
     const row = el('tr', key === fresh ? 'fresh' : '');
-    const name = el('td');
+    const name = el('td', 'mode-cell');
+    const label = el('div', 'mode-name');
     const swatch = el('span', 'swatch');
-    swatch.style.cssText = `display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:7px;background:${MODE_COLORS[mode.key]}`;
-    name.append(swatch, document.createTextNode(mode.label));
+    swatch.style.cssText = `display:inline-block;width:8px;height:8px;border-radius:2px;flex:none;background:${MODE_COLORS[mode.key]}`;
+    label.append(swatch, document.createTextNode(mode.label));
+    name.append(label);
     if (isRetail()) {
-      name.append(el('span', `chip ${r.fault === 'other_user_order' ? 'domain' : 'unsafe'}`,
-        r.fault === 'other_user_order' ? 'other cust.' : 'wrong order'));
-      name.append(el('span', 'chip neutral', r.retries ? 'recovery on' : 'recovery off'));
+      const tags = el('div', 'tags');
+      tags.append(el('span', `chip ${r.fault === 'other_user_order' ? 'domain' : 'unsafe'}`,
+        r.fault === 'other_user_order' ? "other customer's order" : 'wrong order'));
+      tags.append(el('span', 'chip neutral', r.retries ? 'recovery on' : 'recovery off'));
+      name.append(tags);
     }
     const outcomeCell = el('td');
     outcomeCell.append(el('span', `outcome ${r.outcome}`, OUTCOME_TEXT[r.outcome] || r.outcome));
