@@ -1,5 +1,13 @@
 # Results
 
+For the final evaluations, start with the
+[offline reproduction tutorial](../docs/tutorial.md#5-reproduce-results-without-model-requests)
+and [artifact coverage](../artifacts/README.md). The bundled original files
+restore to ignored AFTraj and benchmark result directories. Final analyses are
+in [AFTraj detection](../docs/aftraj-final-results.md),
+[clean retail](../docs/retail-test-evaluation.md) and
+[fault ablations](../docs/fault-ablation.md). The folders below are earlier pilots.
+
 Each folder holds one experiment: a write-up and the τ²-bench `results.json`
 traces it cites, so every number can be checked without rerunning a model.
 

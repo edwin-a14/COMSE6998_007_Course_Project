@@ -7,3 +7,10 @@ experiments/retail/fault-ablation*-results.json -text
 # The demo's retail checkpoint is a byte-identical copy of a fault-ablation source trace;
 # keep its exact bytes too.
 demo/data/*.json -text
+
+# Frozen registrations hash implementation files and JSON artifacts by exact bytes.
+*.py text eol=lf
+*.txt text eol=lf
+experiments/aftraj/*.json -text
+experiments/retail/*.json -text
+artifacts/*.zip binary

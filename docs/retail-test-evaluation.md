@@ -45,6 +45,10 @@ tool calls and their feedback are restored for later audit prefixes; rejected
 text remains excluded. Gold tasks and later public messages are exported only
 under analyst_only, outside each auditor_input.
 
+The [artifact bundle](../artifacts/README.md) supplies all 50 original raw runs.
+Follow the [tutorial](tutorial.md#5-reproduce-results-without-model-requests) to
+restore them and export the verified table/review packet from a fresh clone.
+
 Reproduce the table from tau2-bench, without model requests or regrading:
 
 ```sh
@@ -60,9 +64,10 @@ NO_PROXY='*' LITELLM_LOCAL_MODEL_COST_MAP=True \
   --review-output scratch/retail-matrix-evidence-new.json
 ```
 
-Output files must be new. Raw transcripts remain local; the committed summary
-contains compact metrics and hashes. The exporter executes no trajectory tools
-or code and makes no model requests.
+Output files must be new. The committed summary contains compact metrics and
+hashes; the bundled raw transcripts restore to the benchmark's ignored simulation
+directory. The exporter executes no trajectory tools or code and makes no model
+requests.
 
 ## Completion by task
 

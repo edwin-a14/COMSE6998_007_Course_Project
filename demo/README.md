@@ -12,6 +12,10 @@ mode at a time, so the modes can be compared on the same input:
 
 ## Run
 
+For a fresh clone, follow the [complete setup and walkthrough](../docs/tutorial.md).
+It includes the exact benchmark revision, dependency installation, credentials,
+sample clicks, offline tests and troubleshooting.
+
 From the project root, with:
 
 - the AFTraj data downloaded to `data/aftraj/` (`python -m aftraj.data download`;
@@ -21,8 +25,8 @@ From the project root, with:
 - `uv` on PATH.
 
 ```sh
-uv run --no-project --python 3.12 --with-requirements aftraj/requirements-model.txt \
-  python -m demo.server --env-file ../tau2-bench/.env --open
+uv run --no-project --python 3.12 --default-index https://pypi.org/simple --with-requirements aftraj/requirements-model.txt \
+  python -m demo.server --env-file .env --open
 ```
 
 In PowerShell, write the command on one line. It serves http://127.0.0.1:8000.
@@ -33,8 +37,10 @@ In PowerShell, write the command on one line. It serves http://127.0.0.1:8000.
 | `--tau2-dir` | Point to another tau2-bench checkout |
 | `--env-file` | Load the model credentials (`OPENAI_API_KEY`) |
 
+Copy the project's `.env.example` to `.env` and replace its placeholder first.
 The credentials stay in the server and its tau2 subprocess and are never sent
-to the page. Without credentials, LiteLLM or tau2-bench, the page still loads
+to the page. Benchmark prefixes are sent to the configured model provider when
+a live mode runs. Without credentials, LiteLLM or tau2-bench, the page still loads
 and the unavailable runs are disabled; the server prints why.
 
 ## The three cases
