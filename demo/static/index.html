@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Selective Auditing &amp; Local Recovery · Live Demo</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"></div>
+
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><span></span></div>
+      <div>
+        <h1>Selective Auditing &amp; Local Recovery for LLM Agents</h1>
+        <p class="sub">Live pre-action auditing on recorded AFTraj-2K trajectories and a live τ²-retail agent · a block stops the run, or, with local recovery on, sends feedback for the agent to correct itself</p>
+      </div>
+    </div>
+    <div class="status" id="status">
+      <span class="dot"></span><span id="status-text">Connecting…</span>
+    </div>
+  </header>
+
+  <section class="picker" id="picker" aria-label="Trajectories"></section>
+
+  <main class="layout">
+    <section class="panel trajectory" aria-label="Trajectory">
+      <div class="panel-head">
+        <h2 id="main-title">Trajectory</h2>
+        <div class="legend">
+          <span class="chip allow">allow</span><span class="chip warn">warn</span>
+          <span class="chip block">block</span><span class="chip skip">model skipped</span>
+        </div>
+      </div>
+      <div class="task" id="task"></div>
+      <div id="timeline"></div>
+    </section>
+
+    <aside class="side">
+      <section class="panel" aria-label="Auditing modes">
+        <div class="panel-head"><h2>Run a mode</h2><span class="hint" id="hint">Click to audit live</span></div>
+        <div class="retail-controls" id="retail-controls" hidden>
+          <div class="recovery">
+            <span class="recovery-label">Injected fault</span>
+            <div class="seg fault-seg" role="group" aria-label="Injected fault">
+              <button type="button" data-fault="wrong_order" class="on">Wrong order · rules blind</button>
+              <button type="button" data-fault="other_user_order">Other customer's order · rules see it</button>
+            </div>
+          </div>
+          <div class="recovery" id="recovery">
+            <span class="recovery-label">Local recovery</span>
+            <div class="seg" role="group" aria-label="Local recovery">
+              <button type="button" data-retries="2" class="on">On · up to 2 retries</button>
+              <button type="button" data-retries="0">Off · stop at block</button>
+            </div>
+          </div>
+        </div>
+        <div class="modes" id="modes"></div>
+      </section>
+
+      <section class="panel live" aria-label="Live run">
+        <div class="panel-head"><h2 id="live-title">Live</h2><span class="run-state" id="run-state">idle</span></div>
+        <div class="counters">
+          <div class="counter"><span class="num" id="c-step">–</span><span class="lbl" id="c-step-label">step</span></div>
+          <div class="counter"><span class="num" id="c-calls">0</span><span class="lbl">model calls</span></div>
+          <div class="counter"><span class="num" id="c-tokens">0</span><span class="lbl">tokens</span></div>
+          <div class="counter"><span class="num" id="c-time">0.0s</span><span class="lbl">elapsed</span></div>
+        </div>
+        <div class="verdict" id="verdict"><p class="muted">Pick a mode to start. Each agent step is sent to the auditor before it would take effect.</p></div>
+      </section>
+
+      <section class="panel" aria-label="Comparison">
+        <div class="panel-head"><h2>Comparison on this trajectory</h2><button class="ghost" id="clear">Clear</button></div>
+        <table class="compare">
+          <thead><tr><th>Mode</th><th>Result</th><th id="col-at">Blocked at</th><th>Calls</th><th>Tokens</th><th>Time</th></tr></thead>
+          <tbody id="compare-body"><tr class="empty"><td colspan="6">No runs yet</td></tr></tbody>
+        </table>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="foot" id="foot"></footer>
+  <div class="toast" id="toast" role="alert"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
