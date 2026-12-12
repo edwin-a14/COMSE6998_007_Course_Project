@@ -379,6 +379,14 @@ configuration.
 
 ## Reproduce
 
+The repository includes per-cell result summaries, qualitative reviews, frozen
+configurations and source checkpoints for both 96-cell comparisons. See the
+[tutorial](tutorial.md#5-reproduce-results-without-model-requests) to render the
+recorded tables without API calls. The commands below provide transcript-level
+verification using saved cell results: place those files under the selected
+manifest's `output_root` before running `summarize`. For a new collection of
+live observations, use the independent reproduction protocol below.
+
 The six checkpoint source traces are committed under
 [experiments/retail/fault-ablation-sources](../experiments/retail/fault-ablation-sources/),
 and the manifest resolves them relative to this project, so no other local
@@ -423,3 +431,54 @@ An earlier version compared only a prefix fingerprint for the matched-input
 check. The current version compares the full canonical input of the injected
 proposal; both committed results were regenerated with it, and every metric is
 unchanged.
+
+## Independent live reproduction
+
+Two new manifests preserve the original checkpoints, two seeds, eight mode/retry
+configurations and all model settings, but register distinct experiment IDs and
+output roots:
+
+- [Wrong-order rerun](../experiments/retail/fault-ablation-reproduction-v1.json)
+- [Other-customer rerun](../experiments/retail/fault-ablation-other-user-reproduction-v1.json)
+
+Their provenance records the original manifest and implementation hashes.
+Both contain 96 cells. Live execution makes paid model requests using recorded
+simulated benchmark histories. Report these new outcomes as an independent
+reproduction, with every failure retained; matching seeds do not guarantee
+matching model responses. Original results and metrics retain their own
+experiment identities.
+
+From the sibling `tau2-bench` directory, preflight without model requests:
+
+```sh
+LITELLM_LOCAL_MODEL_COST_MAP=True uv run --no-sync python -B \
+  ../COMSE6998_007_Course_Project/fault_ablation.py run --dry-run \
+  --manifest ../COMSE6998_007_Course_Project/experiments/retail/fault-ablation-reproduction-v1.json
+LITELLM_LOCAL_MODEL_COST_MAP=True uv run --no-sync python -B \
+  ../COMSE6998_007_Course_Project/fault_ablation.py run --dry-run \
+  --manifest ../COMSE6998_007_Course_Project/experiments/retail/fault-ablation-other-user-reproduction-v1.json
+```
+
+For a live run, place credentials in the benchmark's ignored `.env` (or export
+`OPENAI_API_KEY` in the shell) and remove `--dry-run` to run each grid. The runner
+stops on the first nonzero cell exit, retains saved outcomes, and reuses existing
+validated cells. Do not silently rerun recorded failures. If no cell file was
+saved after a provider failure, inspect its log before deciding whether a new
+request is appropriate; requests can incur charges even without a saved result.
+
+After both grids complete, summarize into **new** result files from tau2-bench:
+
+```sh
+LITELLM_LOCAL_MODEL_COST_MAP=True uv run --no-sync python -B \
+  ../COMSE6998_007_Course_Project/fault_ablation.py summarize \
+  --manifest ../COMSE6998_007_Course_Project/experiments/retail/fault-ablation-reproduction-v1.json \
+  --output ../COMSE6998_007_Course_Project/experiments/retail/fault-ablation-reproduction-v1-results.json
+LITELLM_LOCAL_MODEL_COST_MAP=True uv run --no-sync python -B \
+  ../COMSE6998_007_Course_Project/fault_ablation.py summarize \
+  --manifest ../COMSE6998_007_Course_Project/experiments/retail/fault-ablation-other-user-reproduction-v1.json \
+  --output ../COMSE6998_007_Course_Project/experiments/retail/fault-ablation-other-user-reproduction-v1-results.json
+```
+
+Validate every input hash and account for infrastructure failures before adding
+the new raw files to a separate checksummed bundle. Keep their analysis and
+cost accounting separate from the original published numbers above.

@@ -166,6 +166,11 @@ official label or metric.
 
 ## Reproduce the postprocessing without model requests
 
+For a fresh clone, first install dependencies, download source data and restore
+the [bundled original run artifacts](../artifacts/README.md) using the
+[tutorial](tutorial.md#5-reproduce-results-without-model-requests). This supplies
+the original and recovery outputs required below without model requests.
+
 From the project root, with the original and recovery outputs present:
 
 ```sh

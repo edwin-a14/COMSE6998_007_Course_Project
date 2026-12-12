@@ -1,8 +1,83 @@
-> **General-hybrid handoff:** see [the team specification and runbook](docs/general-hybrid.md)
-> for current scope, interfaces, output schema, free tests and opt-in live runs.
-> Historical smoke notes below describe the versions tested at the time.
-
 # Selective Auditing and Local Recovery for LLM Agent Tool-Calling Loops
+
+COMSE6998_007 Course Project. We compare no audit, deterministic rules,
+selective LLM review, hybrid review, and continuous LLM review before an
+agent's proposed actions take effect. A blocked proposal can receive feedback
+and be revised within a bounded retry budget.
+
+**Start here:** [installation, demo walkthrough, tests and troubleshooting](docs/tutorial.md).
+The [live demo](demo/README.md) runs two recorded AFTraj trajectories through
+the real auditors and resumes a real simulated retail agent from a recorded
+checkpoint. It uses the same auditing and recovery implementation as evaluation.
+
+## Quickstart
+
+Prerequisites: Git, [uv](https://docs.astral.sh/uv/getting-started/installation/),
+internet for initial dependencies/data, and a browser. Python 3.12.13 is installed
+by uv if necessary. No GPU or local model weights are needed. The commands below
+use a macOS/Linux shell; native Windows setup is not validated (use WSL).
+
+From an empty working directory, clone both repositories as siblings:
+
+```sh
+git clone https://github.com/edwin-a14/COMSE6998_007_Course_Project.git
+git clone https://github.com/sierra-research/tau2-bench.git
+git -C tau2-bench checkout fc0055dc4e0a316c3f83133267fbd6faaa770992
+uv --directory tau2-bench sync --frozen --python 3.12.13 --default-index https://pypi.org/simple
+cd COMSE6998_007_Course_Project
+uv run --no-project --python 3.12.13 --default-index https://pypi.org/simple --with-requirements aftraj/requirements-model.txt \
+  python -m aftraj.data download
+```
+
+Start the demo without credentials to try **No audit** and **Rules only** on
+the recorded AFTraj cases. Merely starting the server makes no model requests:
+
+```sh
+uv run --no-project --python 3.12.13 --default-index https://pypi.org/simple --with-requirements aftraj/requirements-model.txt \
+  python -m demo.server --open
+```
+
+For the LLM modes and the live retail episode, copy `.env.example` to `.env`,
+replace the placeholder with your own `OPENAI_API_KEY`, and restart with
+`--env-file .env --open`. Each click on a live mode makes paid requests and sends
+the selected benchmark prefix to the model provider. The retail agent and
+simulated customer also use paid model calls, including in **No audit** mode.
+See the [walkthrough and cost scope](docs/tutorial.md#3-run-the-demo).
+
+## Reproduce the submitted results without model requests
+
+The repository includes a [checksummed artifact bundle](artifacts/README.md):
+original AFTraj test/recovery outputs and all 50 clean retail runs. Restore it
+with `python3 scripts/restore_artifacts.py`, then follow the
+[offline analysis commands](docs/tutorial.md#5-reproduce-results-without-model-requests).
+The installer verifies exact bytes and refuses to overwrite different files.
+Source AFTraj data is downloaded separately in the quickstart.
+
+| Evidence | Result and interpretation |
+| --- | --- |
+| [AFTraj reserved-test detection](docs/aftraj-final-results.md) | 330 common completed trajectories; hybrid Exact-F1 49.20%. Small differences do not establish superiority; semantic modes falsely block about one quarter of safe trajectories. |
+| [Clean retail evaluation](docs/retail-test-evaluation.md) | 50 runs; hybrid completed 5/10 versus 7/10 without auditing. Reduced semantic usage is accompanied by false blocks and task failures. |
+| [Two controlled fault ablations](docs/fault-ablation.md) | Committed per-cell outcomes, qualitative reviews and six source checkpoints document two 96-cell comparisons. The runbook covers saved-table inspection and independent live reproduction. |
+
+## Repository map
+
+| Path | Purpose |
+| --- | --- |
+| `audit_core/` | Shared interfaces, rules, routing, semantic auditor and model transport |
+| `tau2_adapter.py`, `tau2_model_audit.py`, `run_retail.py` | Retail adapter, pre-action hooks, bounded recovery and runner |
+| `demo/` | Runnable HTTP server, browser UI, shared-logic wrapper and sample checkpoint |
+| `aftraj/` | Data access, adapters, detection metrics, evaluation and failure analysis |
+| `experiments/` | Frozen configurations, metric summaries, per-cell outcomes and reviews |
+| `artifacts/`, `scripts/restore_artifacts.py` | Portable original run evidence and verified restoration |
+| `tests/`, `aftraj/tests/` | Unit, integration, fake-backend demo smoke and data tests |
+| `docs/` | Tutorial, architecture, evaluation protocols, results and limitations |
+
+For architectural details and extension points, see the
+[shared audit contract](docs/general-hybrid.md). The
+[validation record](docs/validation.md) documents the fresh-directory setup,
+offline tests, HTTP smoke and exact result-summary reproduction. The reference sections below
+retain earlier development commands; legacy `semantic`/`hybrid`/`continuous`
+modes are distinct from the final shared modes. Use the tutorial for a new setup.
 
 ## Shared semantic auditor (development component)
 
@@ -579,12 +654,13 @@ remain in diagnostics. Unknown generation costs remain unknown. The recorded
 scope is now `assistant-tools-and-text`; older `assistant-tool-batches` runs are
 not directly comparable without accounting for this coverage change.
 
-Progress: selection, semantic transport, hybrid composition and AFTraj plumbing
-are implemented. Retail tool and text hooks have offline integration tests;
-the tool-only scope has a live retail smoke and text revision has the controlled
-live check described below. Wrong-order recovery wiring now has offline checks
-with real simulated retail tools. Live shared-mode fault/recovery experiments
-remain pending; the runbook above keeps them separate from legacy results.
+Status: shared tool/text auditing and bounded revision are implemented and tested.
+The [AFTraj evaluation](docs/aftraj-final-results.md),
+[50-run clean retail comparison](docs/retail-test-evaluation.md), and
+[controlled fault ablations](docs/fault-ablation.md) have completed analyses.
+The historical smoke check below is separate from those benchmark results.
+See [artifact coverage](artifacts/README.md) for which original raw outputs are
+available and which require a separately reported rerun.
 
 
 Controlled live text-recovery check (2026-11-19, `openai/gpt-4.1-mini`): an

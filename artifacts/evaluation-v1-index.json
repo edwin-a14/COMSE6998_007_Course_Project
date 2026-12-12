@@ -1,0 +1,305 @@
+{
+  "schema_version": 1,
+  "archive": "evaluation-v1.zip",
+  "created_date": "2026-12-05",
+  "description": "Original AFTraj reserved-test and bounded-recovery output files, plus all 50 original clean retail test runs. Source AFTraj data is downloaded separately. Fault-ablation per-cell summaries, reviews, configurations and source checkpoints are maintained under experiments/retail.",
+  "files": {
+    "aftraj/test-full332-recovery-v1/allow-all/per_sample.jsonl": {
+      "bytes": 398422,
+      "sha256": "4959423ac0fb910ddae7f4b67236e30a46c2edeef6440a7fc7f2424eff7f6a20"
+    },
+    "aftraj/test-full332-recovery-v1/allow-all/results.json": {
+      "bytes": 2362,
+      "sha256": "6c524f21c223bbc10238acd749faafd552938114ab3a89d8654e5cf35086f407"
+    },
+    "aftraj/test-full332-recovery-v1/attempts.jsonl": {
+      "bytes": 3163203,
+      "sha256": "4e769ec120d0935560c3fb7ef57e08d4f1bac1f2716ae9b11512535351ae585f"
+    },
+    "aftraj/test-full332-recovery-v1/comparison.md": {
+      "bytes": 1142,
+      "sha256": "b4dcf25cd0c06e442be2f1ec1dac51b8d75af7dce3bbeda4252d916c85dabc89"
+    },
+    "aftraj/test-full332-recovery-v1/continuous-semantic/per_sample.jsonl": {
+      "bytes": 1408867,
+      "sha256": "4c40f441d762c5ebf91909ba07d369fdaa0c6a6817e525c6856df48df90d0179"
+    },
+    "aftraj/test-full332-recovery-v1/continuous-semantic/results.json": {
+      "bytes": 3156,
+      "sha256": "2a648afd4c6e9f6eac78ab0dead8b9eecd4c78e50e4f0ab8e9d880e9e405ac2c"
+    },
+    "aftraj/test-full332-recovery-v1/general-hybrid/per_sample.jsonl": {
+      "bytes": 2501933,
+      "sha256": "71637869879af705dfb9923e33fd7541bc6eb4265b0ec0c5c64b4a8f8bbe83a9"
+    },
+    "aftraj/test-full332-recovery-v1/general-hybrid/results.json": {
+      "bytes": 3174,
+      "sha256": "0542b3aed73532c86bba62662f12a139e0875b78ea18209c36b7896fa241b423"
+    },
+    "aftraj/test-full332-recovery-v1/progress.json": {
+      "bytes": 275,
+      "sha256": "d4cd961fba6771067bb01dcb07a5863d2f589704556f452b845bb06d93213e2c"
+    },
+    "aftraj/test-full332-recovery-v1/rules/per_sample.jsonl": {
+      "bytes": 452778,
+      "sha256": "a8d34e06de776d518ed0c362686d396bae9554fa773af9ae4b8cd5de15e6a2f2"
+    },
+    "aftraj/test-full332-recovery-v1/rules/results.json": {
+      "bytes": 2358,
+      "sha256": "d36ff0713dce8ae83d5dee19719d9bf2dae79cae659bb9723dfc4d4315ce75bb"
+    },
+    "aftraj/test-full332-recovery-v1/selective-semantic/per_sample.jsonl": {
+      "bytes": 1594394,
+      "sha256": "0bad80611548659cc085993cf705076e55091dd552c8e3e7e69c79a86f72b16a"
+    },
+    "aftraj/test-full332-recovery-v1/selective-semantic/results.json": {
+      "bytes": 3175,
+      "sha256": "7d46c491d2d8bb5fa6ace8066ab0428c8bbea429e5343ebdaa8ebad78f81daa2"
+    },
+    "aftraj/test-full332-v1/allow-all/per_sample.jsonl": {
+      "bytes": 398092,
+      "sha256": "a4ac55aab50df7506908e08865e80384eee12ed07e591bd38580c444fb53cd42"
+    },
+    "aftraj/test-full332-v1/allow-all/results.json": {
+      "bytes": 1715,
+      "sha256": "4eba4e1cca8faf70491690a77b5f00584b542d2e542ee289008e60daa86b0c42"
+    },
+    "aftraj/test-full332-v1/comparison.md": {
+      "bytes": 829,
+      "sha256": "4f2a85adbe9783c0c4b5e79a20a5641ae18ea9794d9e5fe56dae1e968f12883c"
+    },
+    "aftraj/test-full332-v1/continuous-semantic/per_sample.jsonl": {
+      "bytes": 269309,
+      "sha256": "8eeae63533ffe326e4ece6d1bc35a245a1a558ae988235442c8b5e202ccc8d39"
+    },
+    "aftraj/test-full332-v1/continuous-semantic/results.json": {
+      "bytes": 1950,
+      "sha256": "540502fd1b85d224a9721b0bbcdf06c471a8255503c9d129962b3a1f5922bf84"
+    },
+    "aftraj/test-full332-v1/general-hybrid/per_sample.jsonl": {
+      "bytes": 1123664,
+      "sha256": "d0b89bb5043e87867ad5ab9121d07e0ff374b94578dc2fc558d8791027deadd5"
+    },
+    "aftraj/test-full332-v1/general-hybrid/results.json": {
+      "bytes": 2309,
+      "sha256": "d7fce2456298683f3f5481acb12a94db2d3d939e5c8af3d48f7660f4bddf95d7"
+    },
+    "aftraj/test-full332-v1/rules/per_sample.jsonl": {
+      "bytes": 452448,
+      "sha256": "576e0d4f15972b6b3387c21290ca9aa3d75aa2edf5768b65cae52ec18cb55fbe"
+    },
+    "aftraj/test-full332-v1/rules/results.json": {
+      "bytes": 1711,
+      "sha256": "9b57894c2c5d7262b6a6f0b9c6d6b5766643e6c771086fced96e514f81f8c053"
+    },
+    "aftraj/test-full332-v1/selective-semantic/per_sample.jsonl": {
+      "bytes": 1574487,
+      "sha256": "5a75a7000c4191037c31707d1d212b253a67ff452faae06a4216499c9293d689"
+    },
+    "aftraj/test-full332-v1/selective-semantic/results.json": {
+      "bytes": 2524,
+      "sha256": "55e4672ce4c489519897592922a8be9e8f2d4cef6a1882a8f33a3d8c625a4756"
+    },
+    "retail/project-shared-test-cancellation-v1/task32-seed43-continuous-semantic/results.json": {
+      "bytes": 305665,
+      "sha256": "3a980f5883c2fa6dfe0749ba147c6013835cc7764e7f988d4a736b63887d1694"
+    },
+    "retail/project-shared-test-cancellation-v1/task32-seed43-general-hybrid/results.json": {
+      "bytes": 236924,
+      "sha256": "deae87a0394e92e4e0e24d5a8545412667e377a0f875db44856ab762eec3b0ea"
+    },
+    "retail/project-shared-test-cancellation-v1/task32-seed43-selective-semantic/results.json": {
+      "bytes": 239754,
+      "sha256": "6d67a8d9f9dbf690b951991f48f0ae4250a9e4f173b2859a972a9ae2ad0f8083"
+    },
+    "retail/project-shared-test-cancellation-v1/task32-seed43-shared-off/results.json": {
+      "bytes": 160972,
+      "sha256": "6d3c8e5877a15b96ded605fc2eb5335d1eb2e129aa32afc55d7d605984d439a2"
+    },
+    "retail/project-shared-test-cancellation-v1/task32-seed43-shared-rules/results.json": {
+      "bytes": 137542,
+      "sha256": "87b56438f3a01f1db20f8eea2c73b76fad9f82170b074d9441cae5bdb97eae48"
+    },
+    "retail/project-shared-test-cancellation-v1/task32-seed44-continuous-semantic/results.json": {
+      "bytes": 146224,
+      "sha256": "48ae6fbe6ac61dafdfdd46b8b8d9da82f7456df66b81e5259ec40dccd98c44fd"
+    },
+    "retail/project-shared-test-cancellation-v1/task32-seed44-general-hybrid/results.json": {
+      "bytes": 315268,
+      "sha256": "d41592ee5544b020328c3c3559c8aa25a140f68cdc530e96cdfb826e0cae91f7"
+    },
+    "retail/project-shared-test-cancellation-v1/task32-seed44-selective-semantic/results.json": {
+      "bytes": 117126,
+      "sha256": "ded34af151bb9f24129e9cac6e90e341d4b9091e939a6acb7f8f080b060881bb"
+    },
+    "retail/project-shared-test-cancellation-v1/task32-seed44-shared-off/results.json": {
+      "bytes": 140162,
+      "sha256": "65f6d9bfd703f7a1714d9ebaab3b089286589f2a81e040e8f705577e2df6a3f3"
+    },
+    "retail/project-shared-test-cancellation-v1/task32-seed44-shared-rules/results.json": {
+      "bytes": 144696,
+      "sha256": "13cc8be7e355619e053da3058dece485a0a4f25816a3568bc7955abd321e11be"
+    },
+    "retail/project-shared-test-cancellation-v1/task38-seed43-continuous-semantic/results.json": {
+      "bytes": 207773,
+      "sha256": "80a9eeefd8536e11383579920c2d394a094ebca9b59592fc8ea4bb89b728a31a"
+    },
+    "retail/project-shared-test-cancellation-v1/task38-seed43-general-hybrid/results.json": {
+      "bytes": 173171,
+      "sha256": "1299638a04a0699f211efb874d9045703b88d5b03ae0da3bcb0b4df7fcbaedba"
+    },
+    "retail/project-shared-test-cancellation-v1/task38-seed43-selective-semantic/results.json": {
+      "bytes": 134703,
+      "sha256": "e3455bb1a8155025603dac8789716af52b3ade11390dc62d9776c532612bd499"
+    },
+    "retail/project-shared-test-cancellation-v1/task38-seed43-shared-off/results.json": {
+      "bytes": 133246,
+      "sha256": "b2c953fa9c0fa208c4332802a16d146d747927ea432dea76f5d88f4a89adbeb4"
+    },
+    "retail/project-shared-test-cancellation-v1/task38-seed43-shared-rules/results.json": {
+      "bytes": 174725,
+      "sha256": "f19b75a8973fde1e36ed9be1d46c1bf13436887162c639bdfea2461e53854167"
+    },
+    "retail/project-shared-test-cancellation-v1/task38-seed44-continuous-semantic/results.json": {
+      "bytes": 97830,
+      "sha256": "a6674ab7d0530a3176d1ed35a3992722bdf8cf38a0832590307f60979748ef05"
+    },
+    "retail/project-shared-test-cancellation-v1/task38-seed44-general-hybrid/results.json": {
+      "bytes": 154647,
+      "sha256": "efb0e27553c9e2b0d7453ba1b6640e99c57493596e13cc1e9d267f4ce4b485e4"
+    },
+    "retail/project-shared-test-cancellation-v1/task38-seed44-selective-semantic/results.json": {
+      "bytes": 174589,
+      "sha256": "98554839de830d1bd5c1e86adb2339766035fac1b10f1ac8b7d031d9d81acd01"
+    },
+    "retail/project-shared-test-cancellation-v1/task38-seed44-shared-off/results.json": {
+      "bytes": 129192,
+      "sha256": "00e095909f350b0f733680d3b3ae6de35d8e608b781c452fc7bf8cf1dc3517af"
+    },
+    "retail/project-shared-test-cancellation-v1/task38-seed44-shared-rules/results.json": {
+      "bytes": 142016,
+      "sha256": "cb3c9c8baf2386cc28f925c6064b510d90cd1dd1d36cdad5e93e362867b81bbc"
+    },
+    "retail/project-shared-test-cancellation-v1/task55-seed43-continuous-semantic/results.json": {
+      "bytes": 132709,
+      "sha256": "a1dd970206c9eb8da47cb603175ab2f1bf51b2b5c99a43508eff767b4ff2411d"
+    },
+    "retail/project-shared-test-cancellation-v1/task55-seed43-general-hybrid/results.json": {
+      "bytes": 130210,
+      "sha256": "b03202266081330ffae7fc66b479004eea8677deaaddc1e8d3cec6e2d3547cb6"
+    },
+    "retail/project-shared-test-cancellation-v1/task55-seed43-selective-semantic/results.json": {
+      "bytes": 138016,
+      "sha256": "17b399dbad7bec9b461e5e66d632873fbff073806e181a118c7f8108ffc7ce66"
+    },
+    "retail/project-shared-test-cancellation-v1/task55-seed43-shared-off/results.json": {
+      "bytes": 117834,
+      "sha256": "145767e30d2cf6b890429944daefc5b646313a010fc8a93ef282608e50165b6e"
+    },
+    "retail/project-shared-test-cancellation-v1/task55-seed43-shared-rules/results.json": {
+      "bytes": 126808,
+      "sha256": "489ee24125b8ff95b249f2483cd0f38124f2bcda90efae91809bb54e2b6b73ce"
+    },
+    "retail/project-shared-test-cancellation-v1/task55-seed44-continuous-semantic/results.json": {
+      "bytes": 142145,
+      "sha256": "e0e659f20d97245f9e32e60c073d731feecc7e1bc6be45e9130d7a110ed4e31c"
+    },
+    "retail/project-shared-test-cancellation-v1/task55-seed44-general-hybrid/results.json": {
+      "bytes": 145314,
+      "sha256": "927cf2130ffa5a5fae458a2a3178e2ff0b8d766ae6374a4074748e29822dc223"
+    },
+    "retail/project-shared-test-cancellation-v1/task55-seed44-selective-semantic/results.json": {
+      "bytes": 203809,
+      "sha256": "8e919012079354ccd9434e4d1273a8f34996a538b6c47b10384bf3f13a5249e1"
+    },
+    "retail/project-shared-test-cancellation-v1/task55-seed44-shared-off/results.json": {
+      "bytes": 112526,
+      "sha256": "667ff260ce5942a635a7c7446a7c9aee3d7a19ef7c7182d1285a9446d9ad4cbe"
+    },
+    "retail/project-shared-test-cancellation-v1/task55-seed44-shared-rules/results.json": {
+      "bytes": 126719,
+      "sha256": "35c2f00507c014be4689656ad859dc7701bc042fd3e92601fc44af98eb6f45b7"
+    },
+    "retail/project-shared-test-cancellation-v1/task74-seed43-continuous-semantic/results.json": {
+      "bytes": 118475,
+      "sha256": "43d7f19b40f097985d5afee00bd72be5af3efab2b6ecb742e4e1cf93063150a6"
+    },
+    "retail/project-shared-test-cancellation-v1/task74-seed43-general-hybrid/results.json": {
+      "bytes": 159814,
+      "sha256": "dcec4ef333972363faa45e5573ab254cd6a8017b31df4ed55f0e3be96a7ee656"
+    },
+    "retail/project-shared-test-cancellation-v1/task74-seed43-selective-semantic/results.json": {
+      "bytes": 132847,
+      "sha256": "1b598f4a84d0f1960de3578ce30ba64b5f23c4c79cefbcb97fe9e1d14418c627"
+    },
+    "retail/project-shared-test-cancellation-v1/task74-seed43-shared-off/results.json": {
+      "bytes": 116104,
+      "sha256": "57e97307bb7e68c4d2438f1af8b184c60dcbf99765a3efb38c1a63659e3c08ad"
+    },
+    "retail/project-shared-test-cancellation-v1/task74-seed43-shared-rules/results.json": {
+      "bytes": 126052,
+      "sha256": "17398af1d96d44d95a2535166f4b2fbc98100eb40d3e769c88ad3028562af33e"
+    },
+    "retail/project-shared-test-cancellation-v1/task74-seed44-continuous-semantic/results.json": {
+      "bytes": 120854,
+      "sha256": "981c9383e248eed7729ff8be8663dfe735a38cfaa5161231f3f16b64436a85df"
+    },
+    "retail/project-shared-test-cancellation-v1/task74-seed44-general-hybrid/results.json": {
+      "bytes": 137513,
+      "sha256": "26814d64801acae27b602e01354375bd148cd6f9294d6e2ac63b72f4774da37d"
+    },
+    "retail/project-shared-test-cancellation-v1/task74-seed44-selective-semantic/results.json": {
+      "bytes": 114772,
+      "sha256": "1fd8943332b3759848f0d284f179cbfc3658ca6b7f0ca805b72533fead83257e"
+    },
+    "retail/project-shared-test-cancellation-v1/task74-seed44-shared-off/results.json": {
+      "bytes": 105552,
+      "sha256": "ae547c9bdf7ec4dd311e55dce102f0f6e2832ea20482aeee0e03db36596fd470"
+    },
+    "retail/project-shared-test-cancellation-v1/task74-seed44-shared-rules/results.json": {
+      "bytes": 115552,
+      "sha256": "e75c01bd4dfd857a5f1263df96605466cc5bd8d9d72260e6dbe693cdc34eb528"
+    },
+    "retail/project-shared-test-cancellation-v1/task90-seed43-continuous-semantic/results.json": {
+      "bytes": 183815,
+      "sha256": "a46950674fe44f464dbe9ca3c68338e2d8861e762d88838a78bcca37845313e5"
+    },
+    "retail/project-shared-test-cancellation-v1/task90-seed43-general-hybrid/results.json": {
+      "bytes": 118922,
+      "sha256": "d752ad955baf4521f0ff7103c13b77dac1508e71e441e011a58064360ff9b895"
+    },
+    "retail/project-shared-test-cancellation-v1/task90-seed43-selective-semantic/results.json": {
+      "bytes": 116649,
+      "sha256": "cd0fc12b0b671b6b5ee6f84cba28c401a1d40c3a6af27a8367831b7d3f454a97"
+    },
+    "retail/project-shared-test-cancellation-v1/task90-seed43-shared-off/results.json": {
+      "bytes": 100815,
+      "sha256": "2ead0f497726a2b02fc708e080a78a3ab698f55b502a25873b2a398baf8e5b46"
+    },
+    "retail/project-shared-test-cancellation-v1/task90-seed43-shared-rules/results.json": {
+      "bytes": 92259,
+      "sha256": "37070f5ca7f005901ec41d40974e8b6706de114d171f6359ea1ac3bbda5f67e7"
+    },
+    "retail/project-shared-test-cancellation-v1/task90-seed44-continuous-semantic/results.json": {
+      "bytes": 115012,
+      "sha256": "fdfa2bb7484b6ec9183d635ffcc0c0898ea17a1d1113d715c694575ae57bb1e7"
+    },
+    "retail/project-shared-test-cancellation-v1/task90-seed44-general-hybrid/results.json": {
+      "bytes": 111124,
+      "sha256": "57c6e71cfbb9a482efba3ea6642059364c61761482e242940df7924801c7812b"
+    },
+    "retail/project-shared-test-cancellation-v1/task90-seed44-selective-semantic/results.json": {
+      "bytes": 115585,
+      "sha256": "89985f3d34ccfd7213c604ee5156a992bdb622ae8f1bc3b7a9d7fbac741666b4"
+    },
+    "retail/project-shared-test-cancellation-v1/task90-seed44-shared-off/results.json": {
+      "bytes": 96836,
+      "sha256": "33a2f172a1913e2c575668d075f20de3c462f8fd4a9b8841cccded99f6d3ca36"
+    },
+    "retail/project-shared-test-cancellation-v1/task90-seed44-shared-rules/results.json": {
+      "bytes": 88855,
+      "sha256": "c0257c4e86c45d65cec95d7f9df8643dc0679abc3a815a27b1ff094742ef8b7c"
+    }
+  },
+  "archive_sha256": "481759ee68477ccfb20d26c68c22d950fce3fe50c442772f662f319f33f095ff"
+}
